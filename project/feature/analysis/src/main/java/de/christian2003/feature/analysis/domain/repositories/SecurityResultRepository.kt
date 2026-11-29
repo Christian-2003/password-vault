@@ -1,6 +1,7 @@
 package de.christian2003.feature.analysis.domain.repositories
 
 import de.christian2003.feature.analysis.domain.entities.SecurityResultOverview
+import kotlinx.coroutines.flow.Flow
 
 
 /**
@@ -20,7 +21,7 @@ internal interface SecurityResultRepository {
      *
      * @return  Latest security result overview or null if unavailable.
      */
-    fun getLatestSecurityResultOverview(): SecurityResultOverview?
+    fun getLatestSecurityResultOverview(): Flow<SecurityResultOverview?>
 
     /**
      * Clears the stored security result overviews.

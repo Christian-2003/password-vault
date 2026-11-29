@@ -2,6 +2,7 @@ package de.christian2003.feature.analysis.application.usecases
 
 import de.christian2003.feature.analysis.domain.entities.SecurityResultOverview
 import de.christian2003.feature.analysis.domain.repositories.SecurityResultRepository
+import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 
 
@@ -19,7 +20,7 @@ internal class GetLatestSecurityResultOverviewUseCase @Inject constructor(
      *
      * @return  Latest overview or null.
      */
-    fun getLatestSecurityResultOverview(): SecurityResultOverview? {
+    fun getLatestSecurityResultOverview(): Flow<SecurityResultOverview?> {
         return securityResultRepository.getLatestSecurityResultOverview()
     }
 

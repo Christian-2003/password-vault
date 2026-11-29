@@ -15,6 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -29,12 +31,14 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.christian2003.core.common.domain.abstraction.LandingPluginContext
 import de.christian2003.core.ui.composables.Shape
 import de.christian2003.feature.analysis.R
 import de.christian2003.feature.analysis.domain.entities.SecurityResultOverview
 import de.christian2003.feature.analysis.navigation.AnalysisDestination
 import de.christian2003.feature.analysis.presentation.viewmodels.SummaryPluginViewModel
+import java.time.LocalDateTime
 
 
 /**
@@ -48,7 +52,8 @@ internal fun SummaryPluginView(
     context: LandingPluginContext,
     viewModel: SummaryPluginViewModel = hiltViewModel()
 ) {
-    val overview: SecurityResultOverview? = viewModel.latestOverview
+    val overview: SecurityResultOverview? by viewModel.latestOverview.collectAsState(null)
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
@@ -109,7 +114,7 @@ internal fun SummaryPluginView(
                 ResultItem(
                     text = stringResource(R.string.result_label_weakPasswords),
                     painter = painterResource(de.christian2003.core.ui.R.drawable.ic_error),
-                    count = overview.weakPasswordCount,
+                    count = overview?.weakPasswordCount ?: 0,
                     shape = MaterialShapes.Flower,
                     modifier = Modifier.weight(1f)
                 )
@@ -120,14 +125,14 @@ internal fun SummaryPluginView(
                 ResultItem(
                     text = stringResource(R.string.result_label_reusedPasswords),
                     painter = painterResource(R.drawable.ic_reuse),
-                    count = overview.reusedPasswordCount,
+                    count = overview?.reusedPasswordCount ?: 0,
                     shape = MaterialShapes.SoftBurst,
                     modifier = Modifier.weight(1f)
                 )
             }
 
             Text(
-                text = stringResource(R.string.result_info_time, viewModel.formatDateTime(overview.timestamp)),
+                text = stringResource(R.string.result_info_time, viewModel.formatDateTime(overview?.timestamp ?: LocalDateTime.MIN)),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
                 maxLines = 2,

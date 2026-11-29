@@ -1,13 +1,22 @@
 package de.christian2003.feature.analysis.infrastructure.securityresult
 
 import android.content.Context
+import android.util.Log
 import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.christian2003.feature.analysis.domain.entities.SecurityResultOverview
 import de.christian2003.feature.analysis.domain.repositories.SecurityResultRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import javax.inject.Inject
+import javax.inject.Singleton
 
 
 /**
@@ -16,6 +25,7 @@ import javax.inject.Inject
  *
  * @param context   Application context.
  */
+@Singleton
 internal class SharedPreferencesSecurityResultRepository @Inject constructor(
     @ApplicationContext context: Context
 ): SecurityResultRepository {
@@ -31,11 +41,11 @@ internal class SharedPreferencesSecurityResultRepository @Inject constructor(
     private val maxNumberOfResults: Int = 64
 
     /**
-     * Caches the latest security overview. Can be null if no result is cached.
-     * First:   Result number
-     * Second:  Result overview
+     * Flow emitting the latest security result overview. The value may be null if no result is available.
      */
-    private var latestSecurityResultOverviewCache: Pair<Int, SecurityResultOverview>? = null
+    private val latestOverviewCache: MutableStateFlow<SecurityResultOverview?> = MutableStateFlow<SecurityResultOverview?>(null)
+    private val coroutineScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
 
 
     /**
@@ -77,6 +87,7 @@ internal class SharedPreferencesSecurityResultRepository @Inject constructor(
                     remove("sr_result_$minResult")
                 }
             }
+            latestOverviewCache.value = overview
         }
     }
 
@@ -86,48 +97,46 @@ internal class SharedPreferencesSecurityResultRepository @Inject constructor(
      *
      * @return  Latest security result overview or null if unavailable.
      */
-    override fun getLatestSecurityResultOverview(): SecurityResultOverview? {
+    override fun getLatestSecurityResultOverview(): Flow<SecurityResultOverview?> {
         val maxResult: Int = preferences.getInt("sr_max", -1)
 
-        //Try to use cache to determine result:
-        val cache: Pair<Int, SecurityResultOverview>? = latestSecurityResultOverviewCache
-        if (cache != null && maxResult == cache.first) {
-            return cache.second
-        }
+        coroutineScope.launch {
+            //Try to use cache to determine result:
+            val currentValueInFlow: SecurityResultOverview? = latestOverviewCache.value
 
-        //No item cached or newer result available:
-        if (maxResult != -1) {
-            val resultString: String? = preferences.getString("sr_result_$maxResult", null)
-            if (resultString != null) {
-                val parts: List<String> = resultString.split(',')
-                if (parts.isNotEmpty()) {
-                    val timestampString: String? = parts.getOrNull(0)
-                    val weakPasswordCountString: String? = parts.getOrNull(1)
-                    val reusedPasswordCountString: String? = parts.getOrNull(2)
-                    val analyzedAccountsCountString: String? = parts.getOrNull(3)
+            //No item in flow:
+            if (maxResult != -1 && currentValueInFlow == null) {
+                val resultString: String? = preferences.getString("sr_result_$maxResult", null)
+                if (resultString != null) {
+                    val parts: List<String> = resultString.split(',')
+                    if (parts.isNotEmpty()) {
+                        val timestampString: String? = parts.getOrNull(0)
+                        val weakPasswordCountString: String? = parts.getOrNull(1)
+                        val reusedPasswordCountString: String? = parts.getOrNull(2)
+                        val analyzedAccountsCountString: String? = parts.getOrNull(3)
 
-                    val timestampEpochSecond: Long = timestampString?.toLongOrNull() ?: 0
+                        val timestampEpochSecond: Long = timestampString?.toLongOrNull() ?: 0
 
-                    val timestamp: LocalDateTime = LocalDateTime.ofEpochSecond(timestampEpochSecond, 0, ZoneOffset.UTC)
-                    val weakPasswordCount = weakPasswordCountString?.toIntOrNull() ?: -1
-                    val reusedPasswordCount = reusedPasswordCountString?.toIntOrNull() ?: -1
-                    val analyzedAccountsCount = analyzedAccountsCountString?.toIntOrNull() ?: -1
+                        val timestamp: LocalDateTime = LocalDateTime.ofEpochSecond(timestampEpochSecond, 0, ZoneOffset.UTC)
+                        val weakPasswordCount = weakPasswordCountString?.toIntOrNull() ?: -1
+                        val reusedPasswordCount = reusedPasswordCountString?.toIntOrNull() ?: -1
+                        val analyzedAccountsCount = analyzedAccountsCountString?.toIntOrNull() ?: -1
 
-                    val overview = SecurityResultOverview(
-                        timestamp = timestamp,
-                        weakPasswordCount = weakPasswordCount,
-                        reusedPasswordCount = reusedPasswordCount,
-                        analyzedAccountsCount = analyzedAccountsCount
-                    )
+                        val overview = SecurityResultOverview(
+                            timestamp = timestamp,
+                            weakPasswordCount = weakPasswordCount,
+                            reusedPasswordCount = reusedPasswordCount,
+                            analyzedAccountsCount = analyzedAccountsCount
+                        )
 
-                    latestSecurityResultOverviewCache = Pair(maxResult, overview)
-                    return overview
+                        latestOverviewCache.value = overview
+                        Log.d("Plugin", "Emit first value")
+                    }
                 }
             }
         }
 
-        //Now result available:
-        return null
+        return latestOverviewCache.asStateFlow()
     }
 
 
@@ -139,6 +148,7 @@ internal class SharedPreferencesSecurityResultRepository @Inject constructor(
         val maxResult: Int = preferences.getInt("sr_max", -1)
 
         if (minResult != -1 && maxResult != -1) {
+            latestOverviewCache.value = null
             preferences.edit {
                 remove("sr_min")
                 remove("sr_max")
