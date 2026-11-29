@@ -6,9 +6,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -18,6 +22,8 @@ import de.christian2003.core.ui.composables.settings.SettingsItemButton
 import de.christian2003.core.ui.composables.settings.SettingsItemSwitch
 import de.christian2003.passwordvault.R
 import de.christian2003.passwordvault.presentation.viewmodels.DevSettingsViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 
 /**
@@ -35,6 +41,11 @@ fun DevSettingsScreen(
     onNavigateUp: () -> Unit,
     onEnableScreenshotsChanged: () -> Unit
 ) {
+    val scope: CoroutineScope = rememberCoroutineScope()
+    val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
+
+    val declineLegalSnackbarText: String = stringResource(R.string.settings_dev_declineLegalSnackbarText)
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -52,6 +63,9 @@ fun DevSettingsScreen(
                     }
                 }
             )
+        },
+        snackbarHost = {
+            SnackbarHost(snackbarHostState)
         }
     ) { innerPadding ->
         LazyColumn(
@@ -73,20 +87,12 @@ fun DevSettingsScreen(
                 )
             }
             item {
-                SettingsItemButton(
-                    title = stringResource(R.string.settings_dev_deleteMasterPasswordTitle),
-                    info = stringResource(R.string.settings_dev_deleteMasterPasswordInfo),
-                    prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_password),
-                    isFirst = true,
-                    onClick = {
-                        viewModel.deleteMasterPassword()
-                    }
-                )
                 SettingsItemSwitch(
                     title = stringResource(R.string.settings_dev_skipBiometricsTitle),
                     info = stringResource(R.string.settings_dev_skipBiometricsInfo),
                     prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_biometrics),
                     checked = viewModel.isSkipBiometrics,
+                    isFirst = true,
                     onCheckedChange = {
                         viewModel.setIsSkipBiometrics(it)
                     }
@@ -108,6 +114,9 @@ fun DevSettingsScreen(
                     isLast = true,
                     onClick = {
                         viewModel.declineLegalPages()
+                        scope.launch {
+                            snackbarHostState.showSnackbar(declineLegalSnackbarText)
+                        }
                     }
                 )
             }

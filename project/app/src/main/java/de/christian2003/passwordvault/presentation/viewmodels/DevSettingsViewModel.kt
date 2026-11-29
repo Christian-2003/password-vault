@@ -49,19 +49,6 @@ class DevSettingsViewModel @Inject constructor(
 
 
     /**
-     * Deletes the master password.
-     */
-    fun deleteMasterPassword() {
-        val securityPreferences: SharedPreferences = application.getSharedPreferences("security", Context.MODE_PRIVATE)
-        securityPreferences.edit {
-            remove("password_hash")
-            remove("password_salt")
-            remove("use_biometrics")
-        }
-    }
-
-
-    /**
      * Sets whether to skip the biometrics dialog when the app opens.
      *
      * @param isSkipBiometrics  Whether to skip biometrics.

@@ -18,10 +18,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,6 +50,8 @@ import de.christian2003.passwordvault.domain.entities.LegalPage
 import de.christian2003.passwordvault.domain.entities.OtherSoftware
 import de.christian2003.passwordvault.presentation.models.dialogs.SettingsScreenDialog
 import de.christian2003.passwordvault.presentation.viewmodels.SettingsViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -71,6 +76,10 @@ internal fun SettingsScreen(
     onThemeContrastChange: (ThemeContrast) -> Unit
 ) {
     val context: Context = LocalContext.current
+    val scope: CoroutineScope = rememberCoroutineScope()
+    val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
+
+    val devSettingsSnackbarText: String = stringResource(R.string.settings_developmentSnackbarText)
 
     Scaffold(
         topBar = {
@@ -89,6 +98,9 @@ internal fun SettingsScreen(
                     }
                 }
             )
+        },
+        snackbarHost = {
+            SnackbarHost(snackbarHostState)
         }
     ) { innerPadding ->
         LazyColumn(
@@ -100,6 +112,9 @@ internal fun SettingsScreen(
                     devSettingsEnabled = viewModel.devSettings,
                     onEnableDevSettings = {
                         viewModel.enableDevSettings()
+                        scope.launch {
+                            snackbarHostState.showSnackbar(devSettingsSnackbarText)
+                        }
                     }
                 )
             }
