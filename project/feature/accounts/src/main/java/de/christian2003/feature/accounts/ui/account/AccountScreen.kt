@@ -117,6 +117,7 @@ internal fun AccountScreen(
         viewModel.reorderDetails(from.index - offset, to.index - offset)
     }
     val selectedTags: List<TagUiDto> by viewModel.selectedTags.collectAsState(emptyList())
+    val accountIcon: Drawable? by viewModel.icon.collectAsState(null)
 
     val invokeOnNavigateUp: () -> Unit = {
         if(viewModel.areChangesMade(selectedTags)) {
@@ -204,7 +205,7 @@ internal fun AccountScreen(
                     },
                     name = viewModel.name,
                     tags = selectedTags,
-                    icon = viewModel.icon.value,
+                    icon = accountIcon,
                     screenState = viewModel.screenState,
                     helpState = viewModel.helpState,
                     isDataValid = viewModel.isDataValid.value,

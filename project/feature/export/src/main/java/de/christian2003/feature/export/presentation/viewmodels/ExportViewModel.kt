@@ -122,8 +122,13 @@ internal class ExportViewModel @Inject constructor(
     }
 
 
-    fun queryAccountIcon(account: AccountDescriptor): Drawable? {
-        return getAccountIconUseCase.getAccountIcon(account)
+    suspend fun queryAccountIcon(accountId: Uuid): Drawable? {
+        val account: AccountDescriptor? = accounts.firstOrNull { it.id == accountId }
+        return if (account != null) {
+            getAccountIconUseCase.getAccountIcon(account)
+        } else {
+            null
+        }
     }
 
 

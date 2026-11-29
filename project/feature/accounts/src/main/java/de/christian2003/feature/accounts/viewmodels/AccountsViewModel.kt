@@ -40,7 +40,7 @@ internal class AccountsViewModel @Inject constructor(
     }
 
 
-    fun queryIconForAccount(accountDescriptor: AccountDescriptor): Drawable? {
+    suspend fun queryIconForAccount(accountDescriptor: AccountDescriptor): Drawable? {
         return getAccountIconUseCase.getAccountIcon(accountDescriptor)
     }
 

@@ -105,7 +105,7 @@ internal class AnalysisViewModel @Inject constructor(
      * @param accountDescriptor Descriptor for which to query the icon.
      * @return                  Account icon or null if no icon can be retrieved.
      */
-    fun queryAccountIcon(accountDescriptor: AccountDescriptor): Drawable? {
+    suspend fun queryAccountIcon(accountDescriptor: AccountDescriptor): Drawable? {
         return getAccountIconUseCase.getAccountIcon(accountDescriptor)
     }
 

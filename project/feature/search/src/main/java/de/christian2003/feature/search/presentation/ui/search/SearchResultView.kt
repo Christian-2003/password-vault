@@ -16,6 +16,8 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -51,7 +53,7 @@ internal fun SearchResultView(
     bottomPadding: Dp,
     searchResult: SearchResult,
     onAccountSelected: (Uuid) -> Unit,
-    onQueryIcon: (AccountDescriptor) -> Drawable?,
+    onQueryIcon: suspend (AccountDescriptor) -> Drawable?,
     modifier: Modifier = Modifier
 ) {
     if (searchResult.accountResults.isEmpty()) {
@@ -100,9 +102,13 @@ private fun AccountSearchResultItem(
     accountSearchResult: AccountSearchResult,
     isFirst: Boolean,
     isLast: Boolean,
-    onQueryIcon: (AccountDescriptor) -> Drawable?,
+    onQueryIcon: suspend (AccountDescriptor) -> Drawable?,
     onAccountSelected: (Uuid) -> Unit
 ) {
+    val icon: Drawable? by produceState(null) {
+        value = onQueryIcon(accountSearchResult.accountDescriptor)
+    }
+
     ListItemContainer(
         isFirst = isFirst,
         isLast = isLast
@@ -131,7 +137,6 @@ private fun AccountSearchResultItem(
                     )
             ) {
                 //Icon:
-                val icon: Drawable? = onQueryIcon(accountSearchResult.accountDescriptor)
                 if (icon == null) {
                     val firstChar: Char? = accountSearchResult.accountDescriptor.name.firstOrNull { !it.isWhitespace() }
                     Shape(

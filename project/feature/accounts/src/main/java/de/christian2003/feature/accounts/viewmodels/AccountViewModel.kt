@@ -8,6 +8,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.application
@@ -34,11 +36,15 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.collections.map
@@ -137,14 +143,23 @@ internal class AccountViewModel @Inject constructor(
     /**
      * Targets of the account.
      */
-    val targets: MutableList<Target> = mutableStateListOf()
+    val targets: SnapshotStateList<Target> = mutableStateListOf()
 
     /**
      * Icon of the account. If no icon is available, this is null.
      */
-    val icon: State<Drawable?> = derivedStateOf {
-        getAccountIconUseCase.getAccountIcon(targets)
-    }
+    val icon: StateFlow<Drawable?> = snapshotFlow { targets.toList() }
+        .flatMapLatest { targets ->
+            flow {
+                val icon: Drawable? = getAccountIconUseCase.getAccountIcon(targets)
+                emit(icon)
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = null
+        )
 
     /**
      * IDs of the details that are selected in the multiselect state.

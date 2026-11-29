@@ -112,8 +112,7 @@ internal fun ExportScreen(
                     AccountUiDto(
                         id = accountDescriptor.id,
                         name = accountDescriptor.name,
-                        description = accountDescriptor.description,
-                        icon = viewModel.queryAccountIcon(accountDescriptor)
+                        description = accountDescriptor.description
                     )
                 },
                 selectedAccounts = viewModel.selectedAccountIds,
@@ -122,6 +121,9 @@ internal fun ExportScreen(
                 },
                 onDismiss = {
                     viewModel.dismissSelectAccountsDialog()
+                },
+                onQueryAccountIcon = { account ->
+                    viewModel.queryAccountIcon(account.id)
                 }
             )
         }

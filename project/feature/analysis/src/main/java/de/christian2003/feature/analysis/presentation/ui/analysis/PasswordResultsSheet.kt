@@ -91,7 +91,7 @@ internal fun PasswordResultsSheet(
     isHelpCardVisible: Boolean,
     helpMessage: String,
     onQueryAccountDescriptor: suspend (Uuid) -> AccountDescriptor?,
-    onQueryAccountIcon: (AccountDescriptor) -> Drawable?,
+    onQueryAccountIcon: suspend (AccountDescriptor) -> Drawable?,
     onGeneratePositiveColor: (Color, Boolean) -> Color,
     onNavigateToAccount: (Uuid) -> Unit,
     onDismissHelpCard: () -> Unit,
@@ -204,7 +204,7 @@ private fun PasswordResultListRow(
     isFirst: Boolean,
     isLast: Boolean,
     onQueryAccountDescriptor: suspend (Uuid) -> AccountDescriptor?,
-    onQueryAccountIcon: (AccountDescriptor) -> Drawable?,
+    onQueryAccountIcon: suspend (AccountDescriptor) -> Drawable?,
     onGeneratePositiveColor: (Color, Boolean) -> Color,
     onNavigateToAccount: (Uuid) -> Unit
 ) {
@@ -234,7 +234,9 @@ private fun PasswordResultListRow(
             ) {
                 //Icon:
                 if (accountDescriptor != null) {
-                    val icon: Drawable? = onQueryAccountIcon(accountDescriptor!!)
+                    val icon: Drawable? by produceState(null) {
+                        value = onQueryAccountIcon(accountDescriptor!!)
+                    }
                     if (icon == null) {
                         val firstChar: Char? = accountDescriptor!!.name.firstOrNull { !it.isWhitespace() }
                         Shape(

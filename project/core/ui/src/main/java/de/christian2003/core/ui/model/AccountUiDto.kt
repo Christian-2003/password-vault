@@ -10,11 +10,9 @@ import kotlin.uuid.Uuid
  * @param id            ID of the account.
  * @param name          Name of the account.
  * @param description   Description of the account.
- * @param icon          Optional account icon.
  */
 data class AccountUiDto(
     val id: Uuid,
     val name: String,
-    val description: String,
-    val icon: Drawable?
+    val description: String
 )

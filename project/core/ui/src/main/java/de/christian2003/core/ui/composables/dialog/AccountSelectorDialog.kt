@@ -1,5 +1,6 @@
 package de.christian2003.core.ui.composables.dialog
 
+import android.graphics.drawable.Drawable
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -27,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.Saver
@@ -61,14 +63,15 @@ import kotlin.uuid.toKotlinUuid
  * Dialog through which a list of accounts is displayed and the user can select accounts from this
  * list.
  *
- * @param title             Title for the dialog.
- * @param accounts          List of accounts to display.
- * @param selectedAccounts  IDs of the selected accounts.
- * @param onSave            Invoked once the dialog is dismissed and the selected accounts are to be
- *                          saved.
- * @param onDismiss         Invoked to dismiss the dialog without saving.
- * @param confirmButtonText Text for the button to save the dialog.
- * @param dismissButtonText Text for the button to dismiss the dialog.
+ * @param title                 Title for the dialog.
+ * @param accounts              List of accounts to display.
+ * @param selectedAccounts      IDs of the selected accounts.
+ * @param onSave                Invoked once the dialog is dismissed and the selected accounts are
+ *                              to be saved.
+ * @param onDismiss             Invoked to dismiss the dialog without saving.
+ * @param onQueryAccountIcon    Callback to query an icon for a specific account.
+ * @param confirmButtonText     Text for the button to save the dialog.
+ * @param dismissButtonText     Text for the button to dismiss the dialog.
  */
 @Composable
 fun AccountSelectorDialog(
@@ -77,6 +80,7 @@ fun AccountSelectorDialog(
     selectedAccounts: Set<Uuid>,
     onSave: (Set<Uuid>) -> Unit,
     onDismiss: () -> Unit,
+    onQueryAccountIcon: suspend (account: AccountUiDto) -> Drawable?,
     confirmButtonText: String = stringResource(R.string.button_ok),
     dismissButtonText: String = stringResource(R.string.button_cancel)
 ) {
@@ -169,7 +173,8 @@ fun AccountSelectorDialog(
                                         else {
                                             selectedAccountIds.remove(account.id)
                                         }
-                                    }
+                                    },
+                                    onQueryAccountIcon = onQueryAccountIcon
                                 )
                             }
                         }
@@ -272,20 +277,26 @@ private fun SelectAllAccountsItem(
 /**
  * Display a single account in a list.
  *
- * @param account           Account to display.
- * @param isSelected        Whether the account is selected.
- * @param onSelectedChange  Invoked once the account is (de)selected.
+ * @param account               Account to display.
+ * @param isSelected            Whether the account is selected.
+ * @param onSelectedChange      Invoked once the account is (de)selected.
+ * @param onQueryAccountIcon    Callback to query an icon for the account.
  */
 @Composable
 private fun AccountListItem(
     account: AccountUiDto,
     isSelected: Boolean,
-    onSelectedChange: (Boolean) -> Unit
+    onSelectedChange: (Boolean) -> Unit,
+    onQueryAccountIcon: suspend (account: AccountUiDto) -> Drawable?,
 ) {
     val invokeOnSelectedChange: (Boolean) -> Unit = { isSelectedNew ->
         if (isSelectedNew != isSelected) {
             onSelectedChange(isSelectedNew)
         }
+    }
+
+    val icon: Drawable? by produceState(null) {
+        value = onQueryAccountIcon(account)
     }
 
     Row(
@@ -303,7 +314,7 @@ private fun AccountListItem(
             )
     ) {
         //IMAGE
-        if (account.icon == null) {
+        if (icon == null) {
             val firstChar: Char? = account.name.firstOrNull { !it.isWhitespace() }
             Shape(
                 shape = MaterialShapes.Clover8Leaf,
@@ -320,7 +331,7 @@ private fun AccountListItem(
         }
         else {
             Image(
-                painter = rememberDrawablePainter(account.icon),
+                painter = rememberDrawablePainter(icon),
                 contentDescription = "",
                 modifier = Modifier.size(dimensionResource(R.dimen.image_m))
             )

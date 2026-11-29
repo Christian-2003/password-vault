@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -121,7 +122,7 @@ private fun AccountDescriptorsList(
     accountDescriptors: List<AccountDescriptor>,
     onEditAccount: (AccountDescriptor) -> Unit,
     onDeleteAccount: (AccountDescriptor) -> Unit,
-    onQueryIcon: (AccountDescriptor) -> Drawable?,
+    onQueryIcon: suspend (AccountDescriptor) -> Drawable?,
     windowInsets: WindowInsets
 ) {
     if (accountDescriptors.isEmpty()) {
@@ -178,9 +179,12 @@ private fun AccountDescriptorsListItem(
     isLast: Boolean,
     onEdit: (AccountDescriptor) -> Unit,
     onDelete: (AccountDescriptor) -> Unit,
-    onQueryIcon: (AccountDescriptor) -> Drawable?
+    onQueryIcon: suspend (AccountDescriptor) -> Drawable?
 ) {
     var isDropdownVisible: Boolean by remember { mutableStateOf(false) }
+    val icon: Drawable? by produceState(null) {
+        value = onQueryIcon(accountDescriptor)
+    }
 
     ListItemContainer(
         isFirst = isFirst,
@@ -201,7 +205,6 @@ private fun AccountDescriptorsListItem(
                 )
         ) {
             //Icon:
-            val icon: Drawable? = onQueryIcon(accountDescriptor)
             if (icon == null) {
                 val firstChar: Char? = accountDescriptor.name.firstOrNull { !it.isWhitespace() }
                 Shape(

@@ -22,7 +22,7 @@ class GetAccountIconUseCase @Inject internal constructor(
      * @param account   Account for which to return the icon.
      * @return          Icon drawable.
      */
-    fun getAccountIcon(account: AccountDescriptor): Drawable? {
+    suspend fun getAccountIcon(account: AccountDescriptor): Drawable? {
         return getAccountIcon(account.targets)
     }
 
@@ -33,7 +33,7 @@ class GetAccountIconUseCase @Inject internal constructor(
      * @param targets   List of targets for which to return an icon.
      * @return          Icon drawable.
      */
-    fun getAccountIcon(targets: List<Target>): Drawable? {
+    suspend fun getAccountIcon(targets: List<Target>): Drawable? {
         targets.forEach { target ->
             if (target.isAndroidApp()) {
                 val drawable: Drawable? = repository.getIconForPackage(target.name)

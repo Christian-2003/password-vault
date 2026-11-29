@@ -71,7 +71,7 @@ internal fun ReusedPasswordsSheet(
     isHelpCardVisible: Boolean,
     helpMessage: String,
     onQueryAccountDescriptor: suspend (Uuid) -> AccountDescriptor?,
-    onQueryAccountIcon: (AccountDescriptor) -> Drawable?,
+    onQueryAccountIcon: suspend (AccountDescriptor) -> Drawable?,
     onNavigateToAccount: (Uuid) -> Unit,
     onDismissHelpCard: () -> Unit,
     onDismiss: () -> Unit
@@ -199,7 +199,7 @@ private fun AccountDescriptor(
     isFirst: Boolean,
     isLast: Boolean,
     onQueryAccountDescriptor: suspend (Uuid) -> AccountDescriptor?,
-    onQueryAccountIcon: (AccountDescriptor) -> Drawable?,
+    onQueryAccountIcon: suspend (AccountDescriptor) -> Drawable?,
     onNavigateToAccount: (Uuid) -> Unit
 ) {
     val accountDescriptor: AccountDescriptor? by produceState(null) {
@@ -227,7 +227,9 @@ private fun AccountDescriptor(
             ) {
                 //Icon:
                 if (accountDescriptor != null) {
-                    val icon: Drawable? = onQueryAccountIcon(accountDescriptor!!)
+                    val icon: Drawable? by produceState(null) {
+                        value = onQueryAccountIcon(accountDescriptor!!)
+                    }
                     if (icon == null) {
                         val firstChar: Char? = accountDescriptor!!.name.firstOrNull { !it.isWhitespace() }
                         Shape(
