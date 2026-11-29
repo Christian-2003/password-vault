@@ -3,6 +3,7 @@ package de.christian2003.passwordvault.presentation.ui
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
+import android.view.View
 import android.view.WindowManager
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.LocalActivity
@@ -135,12 +136,18 @@ fun PasswordVault(
 
     var isAuthSetupFinished: Boolean by rememberSaveable { mutableStateOf(canUnlockMasterKey) }
 
-    val applyFlags: (Boolean) -> Unit = { isSensitive ->
-        activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        if (isSensitive && !activityViewModel.enableScreenshots) {
+    //Window flags:
+    val applyWindowFlags: () -> Unit = {
+        if (!activityViewModel.enableScreenshots) {
             activity.window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+            activity.window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+        }
+        else {
+            activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            activity.window.decorView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_AUTO
         }
     }
+    applyWindowFlags() //Initially apply flags
 
     LaunchedEffect(activityViewModel.isNewLegalPageAvailable) {
         if (activityViewModel.isNewLegalPageAvailable) {
@@ -216,6 +223,7 @@ fun PasswordVault(
                 },
                 onEnableScreenshotsChanged = {
                     activityViewModel.onEnableScreenshotsUpdated()
+                    applyWindowFlags()
                 }
             )
 
