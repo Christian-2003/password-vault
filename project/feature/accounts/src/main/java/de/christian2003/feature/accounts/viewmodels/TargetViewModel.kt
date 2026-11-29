@@ -15,6 +15,7 @@ import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.christian2003.core.common.application.services.DateTimeFormatterService
+import de.christian2003.core.common.application.usecases.GetFaviconUseCase
 import de.christian2003.core.ui.model.ColorGenerator
 import de.christian2003.core.ui.model.HelpCard
 import de.christian2003.data.accounts.application.usecases.GetAllPackagesUseCase
@@ -43,6 +44,7 @@ import kotlin.uuid.Uuid
  * @param validatePackageAgainstTargetUseCase   Use case to validate an installed package against an
  *                                              autofill target.
  * @param getTargetSigningCertificateUseCase    Use case to get the signing certificate of a target.
+ * @param getFaviconUseCase                     Use case to get the favicon for a domain.
  * @param packageFingerprintService             Service to generate the fingerprint for a package.
  * @param dateTimeFormatterService              Service to format dates and times.
  * @param colorGenerator                        Color generator.
@@ -55,6 +57,7 @@ internal class TargetViewModel @Inject constructor(
     private val getPackageIconUseCase: GetPackageIconUseCase,
     private val validatePackageAgainstTargetUseCase: ValidatePackageSignatureUseCase,
     private val getTargetSigningCertificateUseCase: GetTargetSigningCertificateUseCase,
+    private val getFaviconUseCase: GetFaviconUseCase,
     private val packageFingerprintService: PackageFingerprintService,
     private val dateTimeFormatterService: DateTimeFormatterService,
     private val colorGenerator: ColorGenerator
@@ -371,6 +374,17 @@ internal class TargetViewModel @Inject constructor(
      */
     fun getPackageIcon(packageName: String): Drawable? {
         return getPackageIconUseCase.getPackageIcon(packageName)
+    }
+
+
+    /**
+     * Fetches the favicon for the specified website. Returns null if the favicon cannot be fetched.
+     *
+     * @param domain    Domain whose favicon to fetch.
+     * @return          Website favicon or null.
+     */
+    suspend fun getWebsiteFavicon(domain: String): Drawable? {
+        return getFaviconUseCase.getFaviconDrawable(domain)
     }
 
 

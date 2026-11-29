@@ -36,6 +36,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -195,6 +197,9 @@ internal fun TargetSheet(
                 },
                 onQueryIsSelected = { target ->
                     viewModel.selectedTargets.contains(target.id)
+                },
+                onQueryFavicon = { domain ->
+                    viewModel.getWebsiteFavicon(domain)
                 },
                 onStartMultiselect = { target ->
                     viewModel.startMultiselectState(target)
@@ -392,6 +397,7 @@ internal fun TargetSheet(
  * @param onDismissHelpCard             Callback invoked to dismiss the help card.
  * @param onQueryIsTargetValid          Callback invoked to query whether a target is valid.
  * @param onQueryIsSelected             Callback invoked to query whether the target is selected.
+ * @param onQueryFavicon                Callback to query the favicon for a domain.
  * @param onStartMultiselect            Callback invoked to start multiselect with the provided target.
  * @param onToggleSelection             Callback invoked to toggle whether this target is selected.
  * @param onGeneratePositiveColor       Callback invoked to generate a positive color.
@@ -412,6 +418,7 @@ private fun TargetsList(
     onDismissHelpCard: () -> Unit,
     onQueryIsTargetValid: (Target) -> Boolean,
     onQueryIsSelected: (Target) -> Boolean,
+    onQueryFavicon: suspend (domain: String) -> Drawable?,
     onStartMultiselect: (Target) -> Unit,
     onToggleSelection: (Target) -> Unit,
     onGeneratePositiveColor: (Color, Boolean) -> Color,
@@ -489,7 +496,8 @@ private fun TargetsList(
                         onEdit = onEditTargetUrl,
                         onQueryIsSelected = onQueryIsSelected,
                         onStartMultiselect = onStartMultiselect,
-                        onToggleSelection = onToggleSelection
+                        onToggleSelection = onToggleSelection,
+                        onQueryFavicon = onQueryFavicon
                     )
                 }
             }
@@ -716,6 +724,7 @@ private fun TargetsListRowPackage(
  * @param onQueryIsSelected     Callback invoked to query whether the target is selected.
  * @param onStartMultiselect    Callback invoked to start multiselect with the provided target.
  * @param onToggleSelection     Callback invoked to toggle whether this target is selected.
+ * @paramonQueryFavicon         Callback to query a website favicon.
  */
 @Composable
 private fun TargetsListRowWebsite(
@@ -727,9 +736,13 @@ private fun TargetsListRowWebsite(
     onEdit: (Target) -> Unit,
     onQueryIsSelected: (Target) -> Boolean,
     onStartMultiselect: (Target) -> Unit,
-    onToggleSelection: (Target) -> Unit
+    onToggleSelection: (Target) -> Unit,
+    onQueryFavicon: suspend (domain: String) -> Drawable?
 ) {
     val isSelected: Boolean = onQueryIsSelected(target)
+    val favicon: Drawable? by produceState(null) {
+        value = onQueryFavicon(target.name)
+    }
 
     ListItemContainer(
         isFirst = isFirst,
@@ -760,30 +773,40 @@ private fun TargetsListRowWebsite(
                     bottom = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical)
                 )
         ) {
-            Shape(
-                shape = MaterialShapes.Clover8Leaf,
-                color = if (isSelected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.secondaryContainer
-                },
-                modifier = Modifier.size(dimensionResource(de.christian2003.core.ui.R.dimen.image_m))
-            ) {
-                Icon(
-                    painter = if (isSelected) {
-                        painterResource(de.christian2003.core.ui.R.drawable.ic_check)
+            if (favicon == null || isSelected) {
+                Shape(
+                    shape = MaterialShapes.Clover8Leaf,
+                    color = if (isSelected) {
+                        MaterialTheme.colorScheme.primary
                     } else {
-                        painterResource(R.drawable.ic_website)
+                        MaterialTheme.colorScheme.secondaryContainer
                     },
+                    modifier = Modifier.size(dimensionResource(de.christian2003.core.ui.R.dimen.image_m))
+                ) {
+                    Icon(
+                        painter = if (isSelected) {
+                            painterResource(de.christian2003.core.ui.R.drawable.ic_check)
+                        } else {
+                            painterResource(R.drawable.ic_website)
+                        },
+                        contentDescription = "",
+                        tint = if (isSelected) {
+                            MaterialTheme.colorScheme.onPrimary
+                        } else {
+                            MaterialTheme.colorScheme.onSecondaryContainer
+                        },
+                        modifier = Modifier.size(dimensionResource(de.christian2003.core.ui.R.dimen.image_xs))
+                    )
+                }
+            }
+            else {
+                Image(
+                    painter = rememberDrawablePainter(favicon),
                     contentDescription = "",
-                    tint = if (isSelected) {
-                        MaterialTheme.colorScheme.onPrimary
-                    } else {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    },
-                    modifier = Modifier.size(dimensionResource(de.christian2003.core.ui.R.dimen.image_xs))
+                    modifier = Modifier.size(dimensionResource(de.christian2003.core.ui.R.dimen.image_m))
                 )
             }
+
             Column(
                 modifier = Modifier
                     .weight(1f)

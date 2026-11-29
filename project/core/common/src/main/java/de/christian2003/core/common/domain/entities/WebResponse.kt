@@ -9,7 +9,8 @@ package de.christian2003.core.common.domain.entities
  */
 data class WebResponse(
     val content: String?,
-    val statusCode: Int
+    val bytes: ByteArray?,
+    val statusCode: Int,
 ) {
 
     /**

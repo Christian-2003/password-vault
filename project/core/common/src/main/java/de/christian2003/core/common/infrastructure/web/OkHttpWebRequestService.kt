@@ -1,4 +1,4 @@
-package de.christian2003.core.common.infrastructure.services
+package de.christian2003.core.common.infrastructure.web
 
 import android.content.Context
 import android.net.Uri
@@ -66,6 +66,41 @@ internal class OkHttpWebRequestService @Inject constructor(
             //Handle response:
             val response = WebResponse(
                 content = httpResponse.body?.string() ?: "",
+                bytes = null,
+                statusCode = httpResponse.code
+            )
+
+            return@withContext response
+        }
+        catch (e: Exception) {
+            throw WebRequestFailedException(e.message ?: "Undefined exception")
+        }
+    }
+
+
+    /**
+     * Performs a request to the specified web URL endpoint and returns the content as bytes.
+     *
+     * @param url                           URL of the web endpoint.
+     * @return                              Response.
+     * @throws WebRequestFailedException    The web request failed.
+     */
+    override suspend fun requestBytes(url: String): WebResponse = withContext(Dispatchers.IO) {
+        try {
+            //Build request:
+            val httpRequest: Request = Request.Builder()
+                .url(url)
+                .build()
+
+            //Fetch response:
+            val httpResponse: Response = okHttpClient
+                .newCall(httpRequest)
+                .execute()
+
+            //Handle response:
+            val response = WebResponse(
+                content = null,
+                bytes = httpResponse.body?.bytes() ?: ByteArray(0),
                 statusCode = httpResponse.code
             )
 
