@@ -8,6 +8,10 @@
     <string name="main_search_hint">Search…</string>
     <string name="main_fab_text">New</string>
 
+    <string name="home_update_text">An update for Password Vault is available. You can download the new version now.</string>
+    <string name="home_update_buttonDownload">Download</string>
+    <string name="home_update_buttonDismiss">Dismiss</string>
+
 
     <!-- Screen displaying app settings -->
     <string name="settings_title">Settings</string>

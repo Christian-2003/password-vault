@@ -21,9 +21,11 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import javax.inject.Inject
+import javax.inject.Singleton
 import kotlin.coroutines.resume
 
 
+@Singleton
 internal class RestUpdateRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val webRequestService: WebRequestService
@@ -43,6 +45,11 @@ internal class RestUpdateRepository @Inject constructor(
      * Indicates whether the app is currently downloading an update.
      */
     private var isDownloading: Boolean = false
+
+    /**
+     * JSON used to deserialize the response from the webserver.
+     */
+    private val json = Json { ignoreUnknownKeys = true }
 
 
     /**
@@ -65,7 +72,7 @@ internal class RestUpdateRepository @Inject constructor(
         val jsonResponse: String = response.content ?: ""
 
         val responseBody: UpdateRootRestDto? = try {
-            Json.decodeFromString<UpdateRootRestDto>(jsonResponse)
+            json.decodeFromString<UpdateRootRestDto>(jsonResponse)
         } catch (_: Exception) {
             null
         }
