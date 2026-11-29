@@ -25,8 +25,10 @@
     <string name="settings_customization_contrast_dialogItemMedium">Medium</string>
     <string name="settings_customization_contrast_dialogItemHigh">High</string>
     <string name="settings_customization_contrast_dialogPreview_title">Preview</string>
-    <string name="settings_customization_contrast_dialogPreview_itemTitle">Title</string>
-    <string name="settings_customization_contrast_dialogPreview_itemText">Text</string>
+    <string name="settings_customization_contrast_dialogPreview_item1Name">Bank Account</string>
+    <string name="settings_customization_contrast_dialogPreview_item1Description">Private bank account</string>
+    <string name="settings_customization_contrast_dialogPreview_item2Name">Streaming Service</string>
+    <string name="settings_customization_contrast_dialogPreview_item2Description">My favorite Streaming Service</string>
     <string name="settings_security">Security</string>
     <string name="settings_security_authTitle">Authentication</string>
     <string name="settings_security_authInfo">Change authentication settings</string>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -27,13 +28,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import de.christian2003.core.ui.composables.ListItemContainer
+import de.christian2003.core.ui.composables.Shape
 import de.christian2003.core.ui.theme.PasswordVaultTheme
 import de.christian2003.core.ui.theme.ThemeContrast
 import de.christian2003.passwordvault.R
@@ -75,9 +77,9 @@ fun ContrastDialog(
                             .fillMaxWidth()
                             .background(MaterialTheme.colorScheme.surface)
                             .padding(
-                                start = 24.dp,
+                                start = 24.dp - dimensionResource(de.christian2003.core.ui.R.dimen.margin_horizontal),
                                 top = 24.dp,
-                                end = 24.dp,
+                                end = 24.dp - dimensionResource(de.christian2003.core.ui.R.dimen.margin_horizontal),
                                 bottom = 16.dp
                             )
                     ) {
@@ -89,45 +91,24 @@ fun ContrastDialog(
                                 color = MaterialTheme.colorScheme.primary,
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.Bold,
-                                modifier = Modifier.padding(bottom = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical))
+                                modifier = Modifier.padding(
+                                    start = dimensionResource(de.christian2003.core.ui.R.dimen.margin_horizontal),
+                                    end = dimensionResource(de.christian2003.core.ui.R.dimen.margin_horizontal),
+                                    bottom = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical)
+                                )
                             )
-                            Row {
-                                val firstChar: Char? = stringResource(R.string.settings_customization_contrast_dialogPreview_itemTitle).firstOrNull { !it.isWhitespace() }
-                                Box(
-                                    contentAlignment = Alignment.Center,
-                                    modifier = Modifier
-                                        .size(dimensionResource(de.christian2003.core.ui.R.dimen.image_m))
-                                        .clip(MaterialTheme.shapes.medium)
-                                        .background(MaterialTheme.colorScheme.surfaceContainer)
-                                ) {
-                                    Text(
-                                        text = firstChar?.toString() ?: "",
-                                        color = MaterialTheme.colorScheme.primary,
-                                        style = MaterialTheme.typography.titleLarge,
-                                        fontWeight = FontWeight.Bold
-                                    )
-                                }
-                                Column(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .padding(horizontal = dimensionResource(de.christian2003.core.ui.R.dimen.padding_horizontal))
-                                ) {
-                                    Text(
-                                        text = stringResource(R.string.settings_customization_contrast_dialogPreview_itemTitle),
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        style = MaterialTheme.typography.bodyLarge,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.settings_customization_contrast_dialogPreview_itemText),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        maxLines = 2,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
+                            AccountDescriptorPreview(
+                                name = stringResource(R.string.settings_customization_contrast_dialogPreview_item1Name),
+                                description = stringResource(R.string.settings_customization_contrast_dialogPreview_item1Description),
+                                isFirst = true,
+                                isLast = false
+                            )
+                            AccountDescriptorPreview(
+                                name = stringResource(R.string.settings_customization_contrast_dialogPreview_item2Name),
+                                description = stringResource(R.string.settings_customization_contrast_dialogPreview_item2Description),
+                                isFirst = false,
+                                isLast = true
+                            )
                         }
                     }
                 }
@@ -197,6 +178,75 @@ fun ContrastDialog(
                         Text(stringResource(de.christian2003.core.ui.R.string.button_save))
                     }
                 }
+            }
+        }
+    }
+}
+
+
+/**
+ * Preview for a single account descriptor shows the new contrast.
+ *
+ * @param name          Name of the account.
+ * @param description   Description of the account.
+ * @param isFirst       Whether this is the first account in the list.
+ * @param isLast        Whether this is the last account in the list.
+ * @param modifier      Modifier.
+ */
+@Composable
+private fun AccountDescriptorPreview(
+    name: String,
+    description: String,
+    isFirst: Boolean,
+    isLast: Boolean,
+    modifier: Modifier = Modifier
+) {
+    ListItemContainer(
+        isFirst = isFirst,
+        isLast = isLast,
+        modifier = modifier
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    horizontal = dimensionResource(de.christian2003.core.ui.R.dimen.padding_horizontal),
+                    vertical = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical)
+                )
+        ) {
+            //Icon:
+            val firstChar: Char? = name.firstOrNull { !it.isWhitespace() }
+            Shape(
+                shape = MaterialShapes.Clover8Leaf,
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                modifier = Modifier.size(dimensionResource(de.christian2003.core.ui.R.dimen.image_m))
+            ) {
+                Text(
+                    text = firstChar?.toString() ?: "",
+                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+
+            //Name and description:
+            Column(
+                modifier = Modifier.padding(horizontal = dimensionResource(de.christian2003.core.ui.R.dimen.padding_horizontal))
+            ) {
+                Text(
+                    text = name,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = description,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
