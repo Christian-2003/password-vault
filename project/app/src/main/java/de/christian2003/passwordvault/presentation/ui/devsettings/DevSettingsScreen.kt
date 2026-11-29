@@ -10,8 +10,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import de.christian2003.core.ui.composables.settings.LargeSettingsSwitch
 import de.christian2003.core.ui.composables.settings.SettingsItemButton
 import de.christian2003.core.ui.composables.settings.SettingsItemSwitch
 import de.christian2003.passwordvault.R
@@ -57,6 +59,19 @@ fun DevSettingsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
         ) {
+            item {
+                LargeSettingsSwitch(
+                    label = stringResource(R.string.settings_dev_enabled),
+                    checked = viewModel.devSettingsEnabled,
+                    onCheckedChange = { checked ->
+                        viewModel.toggleDevSettings(checked)
+                    },
+                    modifier = Modifier.padding(
+                        horizontal = dimensionResource(de.christian2003.core.ui.R.dimen.margin_horizontal),
+                        vertical = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical)
+                    )
+                )
+            }
             item {
                 SettingsItemButton(
                     title = stringResource(R.string.settings_dev_deleteMasterPasswordTitle),

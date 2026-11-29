@@ -30,6 +30,12 @@ class DevSettingsViewModel @Inject constructor(
 
 
     /**
+     * Whether developer settings (i.e. this page) is enabled.
+     */
+    var devSettingsEnabled: Boolean by mutableStateOf(preferences.getBoolean("dev_settings", false))
+        private set
+
+    /**
      * Whether to skip the biometrics dialog when the app opens.
      */
     var isSkipBiometrics: Boolean by mutableStateOf(preferences.getBoolean("skip_biometrics", false))
@@ -88,6 +94,21 @@ class DevSettingsViewModel @Inject constructor(
         preferences.edit {
             remove("tos_version")
             remove("privacy_version")
+        }
+    }
+
+
+    /**
+     * Toggles whether the developer settings are enabled.
+     *
+     * @param enabled   Whether dev settings are enabled.
+     */
+    fun toggleDevSettings(enabled: Boolean) {
+        if (enabled != devSettingsEnabled) {
+            preferences.edit {
+                putBoolean("dev_settings", enabled)
+            }
+            devSettingsEnabled = enabled
         }
     }
 

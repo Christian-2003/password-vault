@@ -59,6 +59,7 @@
     <string name="settings_otherSoftware">Other Software</string>
 
     <string name="settings_dev_title">Developer settings</string>
+    <string name="settings_dev_enabled">Developer settings</string>
     <string name="settings_dev_deleteMasterPasswordTitle">Delete master password</string>
     <string name="settings_dev_deleteMasterPasswordInfo">Delete the master password</string>
     <string name="settings_dev_skipBiometricsTitle">Skip biometrics</string>

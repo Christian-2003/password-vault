@@ -83,6 +83,12 @@ internal class SettingsViewModel @Inject constructor(
      */
     val otherSoftware: MutableList<OtherSoftware> = mutableStateListOf()
 
+    /**
+     * Indicates whether the development settings are enabled.
+     */
+    var devSettings: Boolean by mutableStateOf(preferences.getBoolean("dev_settings", false))
+        private set
+
 
     /**
      * Initializes the view model.
@@ -137,6 +143,17 @@ internal class SettingsViewModel @Inject constructor(
      */
     fun requestImage(url: Uri): ImageRequest {
         return requestImageUseCase.requestImage(url)
+    }
+
+
+    /**
+     * Enables the development settings.
+     */
+    fun enableDevSettings() {
+        preferences.edit {
+            putBoolean("dev_settings", true)
+        }
+        devSettings = true
     }
 
 }

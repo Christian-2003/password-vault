@@ -21,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,7 +47,12 @@ import de.christian2003.passwordvault.domain.entities.LegalPage
 import de.christian2003.passwordvault.domain.entities.OtherSoftware
 import de.christian2003.passwordvault.presentation.models.dialogs.SettingsScreenDialog
 import de.christian2003.passwordvault.presentation.viewmodels.SettingsViewModel
+import java.time.Duration
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.time.temporal.ChronoUnit
+import java.time.temporal.Temporal
 
 
 @Composable
@@ -90,7 +96,12 @@ internal fun SettingsScreen(
         ) {
             //General section:
             item {
-                GeneralSection()
+                GeneralSection(
+                    devSettingsEnabled = viewModel.devSettings,
+                    onEnableDevSettings = {
+                        viewModel.enableDevSettings()
+                    }
+                )
             }
 
             //Customization:
@@ -197,17 +208,8 @@ internal fun SettingsScreen(
                     prefixIcon = painterResource(R.drawable.ic_article),
                     endIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_next),
                     isFirst = false,
-                    isLast = false,
-                    onClick = onNavigateToHelpPages
-                )
-                SettingsItemButton(
-                    title = stringResource(R.string.settings_developmentTitle),
-                    info = stringResource(R.string.settings_developmentInfo),
-                    prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_dev),
-                    endIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_next),
-                    isFirst = false,
                     isLast = true,
-                    onClick = onNavigateToDevSettings
+                    onClick = onNavigateToHelpPages
                 )
             }
 
@@ -296,6 +298,20 @@ internal fun SettingsScreen(
                 )
             }
 
+            item {
+                AnimatedVisibility(viewModel.devSettings) {
+                    SettingsItemButton(
+                        title = stringResource(R.string.settings_developmentTitle),
+                        info = stringResource(R.string.settings_developmentInfo),
+                        prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_dev),
+                        endIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_next),
+                        isFirst = true,
+                        isLast = true,
+                        onClick = onNavigateToDevSettings
+                    )
+                }
+            }
+
             //Other software to advertise:
             item {
                 OtherSoftwareSection(
@@ -332,9 +348,17 @@ internal fun SettingsScreen(
 
 /**
  * Displays the general information which contains info about the app.
+ *
+ * @param devSettingsEnabled    Whether the dev settings are enabled.
+ * @param onEnableDevSettings   Whether the dev settings are enabled.
  */
 @Composable
-private fun GeneralSection() {
+private fun GeneralSection(
+    devSettingsEnabled: Boolean,
+    onEnableDevSettings: () -> Unit
+) {
+    var iconClickCounter: Pair<Int, LocalDateTime> = remember { Pair<Int, LocalDateTime>(0, LocalDateTime.MIN) }
+
     val context: Context = LocalContext.current
     val version: String? = context.packageManager.getPackageInfo(context.packageName, 0).versionName
     Row(
@@ -355,7 +379,24 @@ private fun GeneralSection() {
         Image(
             painter = rememberAsyncImagePainter(de.christian2003.core.ui.R.mipmap.launcher),
             contentDescription = "",
-            modifier = Modifier.size(dimensionResource(de.christian2003.core.ui.R.dimen.image_l))
+            modifier = Modifier
+                .size(dimensionResource(de.christian2003.core.ui.R.dimen.image_l))
+                .clip(MaterialTheme.shapes.medium)
+                .clickable(!devSettingsEnabled) {
+                    val clicks: Int = iconClickCounter.first
+                    val lastClickTime: LocalDateTime = iconClickCounter.second
+                    val now: LocalDateTime = LocalDateTime.now()
+
+                    if (lastClickTime.until(now, ChronoUnit.SECONDS) < 5) {
+                        iconClickCounter = Pair(clicks + 1, now)
+                        if (clicks + 1 >= 10) {
+                            onEnableDevSettings()
+                        }
+                    }
+                    else {
+                        iconClickCounter = Pair(1, now)
+                    }
+                }
         )
         Column(
             modifier = Modifier
