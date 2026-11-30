@@ -251,7 +251,7 @@ internal class IcoConverter @Inject constructor() {
             return null
         }
 
-        if (bitCount !in listOf(8, 24, 32)) {
+        if (bitCount !in listOf(4, 8, 24, 32)) {
             return null
         }
 
@@ -264,6 +264,9 @@ internal class IcoConverter @Inject constructor() {
         val topDown: Boolean = combinedHeight < 0
 
         val paletteSize = when (bitCount) {
+            4 -> {
+                if (colorsUsed == 0) { 16 } else { colorsUsed }
+            }
             8 -> {
                 if (colorsUsed == 0) { 256 } else { colorsUsed }
             }
@@ -372,6 +375,16 @@ internal class IcoConverter @Inject constructor() {
                 val position = info.xorOffset + (sourceY * info.xorStride) + (x * bytesPerPixel)
 
                 val color = when (info.bitCount) {
+                    4 -> {
+                        val packedIndex: Int = data[position + x / 2].toInt() and 0xFF
+                        val paletteIndex: Int = if (x % 2 == 0) {
+                            packedIndex shr 4
+                        } else {
+                            packedIndex and 0x0F
+                        }
+                        palette.getOrNull(paletteIndex) ?: return null
+                    }
+
                     8 -> {
                         val paletteIndex = data[position].toInt() and 0xFF
                         palette.getOrNull(paletteIndex) ?: return null

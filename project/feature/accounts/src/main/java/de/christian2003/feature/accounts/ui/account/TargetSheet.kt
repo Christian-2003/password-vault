@@ -803,7 +803,9 @@ private fun TargetsListRowWebsite(
                 Image(
                     painter = rememberDrawablePainter(favicon),
                     contentDescription = "",
-                    modifier = Modifier.size(dimensionResource(de.christian2003.core.ui.R.dimen.image_m))
+                    modifier = Modifier
+                        .size(dimensionResource(de.christian2003.core.ui.R.dimen.image_m))
+                        .clip(MaterialTheme.shapes.small)
                 )
             }
 

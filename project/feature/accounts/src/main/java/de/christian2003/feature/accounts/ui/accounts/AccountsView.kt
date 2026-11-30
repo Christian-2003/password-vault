@@ -34,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -224,7 +225,9 @@ private fun AccountDescriptorsListItem(
                 Image(
                     painter = rememberDrawablePainter(icon),
                     contentDescription = "",
-                    modifier = Modifier.size(dimensionResource(de.christian2003.core.ui.R.dimen.image_m))
+                    modifier = Modifier
+                        .size(dimensionResource(de.christian2003.core.ui.R.dimen.image_m))
+                        .clip(MaterialTheme.shapes.small)
                 )
             }
 
