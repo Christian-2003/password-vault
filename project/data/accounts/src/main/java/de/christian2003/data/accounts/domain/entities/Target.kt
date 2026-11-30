@@ -22,15 +22,11 @@ import kotlin.uuid.Uuid
  *                      For websites, this is the URL which to autofill.
  *                      (e.g. "https://passwordvault.chrisitan2003.de/login").
  * @param id            ID for the target.
- * @param faviconFile   If the target is a website, this is the name of the file in which the website
- *                      favicon is stored in the app. Favicons are stored in the internal app storage
- *                      in "favicons/<name>.png". If the target is an Android app, this is null.
  */
 data class Target(
     val name: String,
     val url: Uri,
-    val id: Uuid = Uuid.random(),
-    val faviconFile: String? = null
+    val id: Uuid = Uuid.random()
 ) {
 
     /**

@@ -20,8 +20,7 @@ internal class TargetDbMapper() {
         return Target(
             name = entity.name,
             url = entity.url,
-            id = entity.id,
-            faviconFile = entity.faviconFile
+            id = entity.id
         )
     }
 
@@ -38,8 +37,7 @@ internal class TargetDbMapper() {
             id = domain.id,
             account = entry,
             name = domain.name,
-            url = domain.url,
-            faviconFile = domain.faviconFile
+            url = domain.url
         )
     }
 

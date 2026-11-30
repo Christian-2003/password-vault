@@ -32,8 +32,7 @@ internal class V3BackupAccountMapper @Inject constructor() {
             Target(
                 name = targetDto.name,
                 url = targetDto.url,
-                id = targetDto.id,
-                faviconFile = targetDto.faviconFile
+                id = targetDto.id
             )
         }
 
@@ -96,8 +95,7 @@ internal class V3BackupAccountMapper @Inject constructor() {
             V3BackupTargetDto(
                 name = target.name,
                 url = target.url,
-                id = target.id,
-                faviconFile = target.faviconFile
+                id = target.id
             )
         }
 

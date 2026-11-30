@@ -36,9 +36,6 @@ data class TargetEntity(
     val name: String,
 
     @ColumnInfo("url")
-    val url: Uri,
-
-    @ColumnInfo("favicon")
-    val faviconFile: String?
+    val url: Uri
 
 )
