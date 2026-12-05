@@ -34,7 +34,8 @@ enum class HelpCard(
 
     HelpPages("help_help_pages"),
 
-    Licenses("help_licenses");
+    Licenses("help_licenses"),
+    Storage("help_storage");
 
 
     fun getVisible(context: Context): Boolean {

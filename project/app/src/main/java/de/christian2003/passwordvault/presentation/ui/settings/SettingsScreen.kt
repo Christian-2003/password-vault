@@ -72,6 +72,7 @@ internal fun SettingsScreen(
     onNavigateToImport: () -> Unit,
     onNavigateToDevSettings: () -> Unit,
     onNavigateToLicenses: () -> Unit,
+    onNavigateToStorage: () -> Unit,
     onUseGlobalThemeChange: (Boolean) -> Unit,
     onThemeContrastChange: (ThemeContrast) -> Unit
 ) {
@@ -197,8 +198,17 @@ internal fun SettingsScreen(
                     prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_download),
                     endIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_next),
                     isFirst = false,
-                    isLast = true,
+                    isLast = false,
                     onClick = onNavigateToImport
+                )
+                SettingsItemButton(
+                    title = stringResource(R.string.settings_data_storageTitle),
+                    info = stringResource(R.string.settings_data_storageInfo),
+                    prefixIcon = painterResource(R.drawable.ic_storage),
+                    endIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_next),
+                    isFirst = false,
+                    isLast = true,
+                    onClick = onNavigateToStorage
                 )
             }
 

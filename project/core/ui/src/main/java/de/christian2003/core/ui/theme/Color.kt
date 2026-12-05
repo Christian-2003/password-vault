@@ -2,9 +2,11 @@ package de.christian2003.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Seed color: '#1D7874'
+//Seed for Material theme colors: '#1D7874'
+//Success colors have been copied from Cha Ching, where they were developed and tested.
 
 
+//Material Colors (Light Default):
 val primaryLight = Color(0xFF006A66)
 val onPrimaryLight = Color(0xFFFFFFFF)
 val primaryContainerLight = Color(0xFF9CF1EC)
@@ -41,6 +43,22 @@ val surfaceContainerLight = Color(0xFFE9EFEE)
 val surfaceContainerHighLight = Color(0xFFE3E9E8)
 val surfaceContainerHighestLight = Color(0xFFDDE4E2)
 
+//Custom Colors (Light Default):
+val successLight = Color(0xFF2E7D32)
+val onSuccessLight = Color(0xFFFFFFFF)
+val successContainerLight = Color(0xFFC8E6C9)
+val onSuccessContainerLight = Color(0xFF1B5E20)
+val chartColor1Light = Color(0xFF2463A6)
+val chartColor2Light = Color(0xFFA94F00)
+val chartColor3Light = Color(0xFF187A45)
+val chartColor4Light = Color(0xFF7040A0)
+val chartColor5Light = Color(0xFFB3261E)
+val chartColor6Light = Color(0xFF007C83)
+val chartColor7Light = Color(0xFF806000)
+val chartColor8Light = Color(0xFF806000)
+
+
+//Material Colors (Light Medium Contrast):
 val primaryLightMediumContrast = Color(0xFF003D3B)
 val onPrimaryLightMediumContrast = Color(0xFFFFFFFF)
 val primaryContainerLightMediumContrast = Color(0xFF187975)
@@ -77,6 +95,22 @@ val surfaceContainerLightMediumContrast = Color(0xFFE3E9E8)
 val surfaceContainerHighLightMediumContrast = Color(0xFFD8DEDD)
 val surfaceContainerHighestLightMediumContrast = Color(0xFFCCD3D1)
 
+//Custom Colors (Light Medium Contrast):
+val successLightMediumContrast = Color(0xFF1B5E20)
+val onSuccessLightMediumContrast = Color(0xFFFFFFFF)
+val successContainerLightMediumContrast = Color(0xFFA5D6A7)
+val onSuccessContainerLightMediumContrast = Color(0xFF0F3D13)
+val chartColor1LightMediumContrast = Color(0xFF205792)
+val chartColor2LightMediumContrast = Color(0xFF954600)
+val chartColor3LightMediumContrast = Color(0xFF156B3D)
+val chartColor4LightMediumContrast = Color(0xFF63388D)
+val chartColor5LightMediumContrast = Color(0xFF9E211A)
+val chartColor6LightMediumContrast = Color(0xFF006D73)
+val chartColor7LightMediumContrast = Color(0xFF715400)
+val chartColor8LightMediumContrast = Color(0xFF942C63)
+
+
+//Material Colors (Light High Contrast):
 val primaryLightHighContrast = Color(0xFF003230)
 val onPrimaryLightHighContrast = Color(0xFFFFFFFF)
 val primaryContainerLightHighContrast = Color(0xFF00524F)
@@ -113,6 +147,22 @@ val surfaceContainerLightHighContrast = Color(0xFFDDE4E2)
 val surfaceContainerHighLightHighContrast = Color(0xFFCFD6D4)
 val surfaceContainerHighestLightHighContrast = Color(0xFFC1C8C6)
 
+//Custom Colors (Light High Contrast):
+val successLightHighContrast = Color(0xFF0A2F0D)
+val onSuccessLightHighContrast = Color(0xFFFFFFFF)
+val successContainerLightHighContrast = Color(0xFF81C784)
+val onSuccessContainerLightHighContrast = Color(0xFF06210A)
+val chartColor1LightHighContrast = Color(0xFF1B4B7E)
+val chartColor2LightHighContrast = Color(0xFF803C00)
+val chartColor3LightHighContrast = Color(0xFF125D34)
+val chartColor4LightHighContrast = Color(0xFF55317A)
+val chartColor5LightHighContrast = Color(0xFF881D17)
+val chartColor6LightHighContrast = Color(0xFF005E64)
+val chartColor7LightHighContrast = Color(0xFF614900)
+val chartColor8LightHighContrast = Color(0xFF802655)
+
+
+//Material Colors (Dark Default):
 val primaryDark = Color(0xFF80D5D0)
 val onPrimaryDark = Color(0xFF003735)
 val primaryContainerDark = Color(0xFF00504D)
@@ -149,6 +199,22 @@ val surfaceContainerDark = Color(0xFF1A2120)
 val surfaceContainerHighDark = Color(0xFF252B2B)
 val surfaceContainerHighestDark = Color(0xFF2F3635)
 
+//Custom Colors (Dark Default):
+val successDark = Color(0xFF81C784)
+val onSuccessDark = Color(0xFF00390A)
+val successContainerDark = Color(0xFF1B5E20)
+val onSuccessContainerDark = Color(0xFFA5D6A7)
+val chartColor1Dark = Color(0xFF719AC5)
+val chartColor2Dark = Color(0xFFC78D59)
+val chartColor3Dark = Color(0xFF69A986)
+val chartColor4Dark = Color(0xFFA283C1)
+val chartColor5Dark = Color(0xFFCE726D)
+val chartColor6Dark = Color(0xFF59AAAE)
+val chartColor7Dark = Color(0xFFAC9859)
+val chartColor8Dark = Color(0xFFC67AA2)
+
+
+//Material Colors (Dark Medium Contrast):
 val primaryDarkMediumContrast = Color(0xFF96EBE6)
 val onPrimaryDarkMediumContrast = Color(0xFF002B29)
 val primaryContainerDarkMediumContrast = Color(0xFF489E99)
@@ -185,6 +251,22 @@ val surfaceContainerDarkMediumContrast = Color(0xFF232928)
 val surfaceContainerHighDarkMediumContrast = Color(0xFF2D3433)
 val surfaceContainerHighestDarkMediumContrast = Color(0xFF383F3E)
 
+//Custom Colors (Dark Medium Contrast):
+val successDarkMediumContrast = Color(0xFFA5D6A7)
+val onSuccessDarkMediumContrast = Color(0xFF06210A)
+val successContainerDarkMediumContrast = Color(0xFF2E7D32)
+val onSuccessContainerDarkMediumContrast = Color(0xFFE8F5E9)
+val chartColor1DarkMediumContrast = Color(0xFF87A9CE)
+val chartColor2DarkMediumContrast = Color(0xFFD09E73)
+val chartColor3DarkMediumContrast = Color(0xFF80B699)
+val chartColor4DarkMediumContrast = Color(0xFFB096CB)
+val chartColor5DarkMediumContrast = Color(0xFFD58883)
+val chartColor6DarkMediumContrast = Color(0xFF73B7BB)
+val chartColor7DarkMediumContrast = Color(0xFFB9A873)
+val chartColor8DarkMediumContrast = Color(0xFFCF8EB0)
+
+
+//Material Colors (Dark High Contrast):
 val primaryDarkHighContrast = Color(0xFFABFFF9)
 val onPrimaryDarkHighContrast = Color(0xFF000000)
 val primaryContainerDarkHighContrast = Color(0xFF7CD1CC)
@@ -220,3 +302,17 @@ val surfaceContainerLowDarkHighContrast = Color(0xFF1A2120)
 val surfaceContainerDarkHighContrast = Color(0xFF2B3231)
 val surfaceContainerHighDarkHighContrast = Color(0xFF363D3C)
 val surfaceContainerHighestDarkHighContrast = Color(0xFF414847)
+
+//Custom Colors (Dark High Contrast):
+val successDarkHighContrast = Color(0xFFC8E6C9)
+val onSuccessDarkHighContrast = Color(0xFF000F03)
+val successContainerDarkHighContrast = Color(0xFF66BB6A)
+val onSuccessContainerDarkHighContrast = Color(0xFF001A07)
+val chartColor1DarkHighContrast = Color(0xFF9CB9D7)
+val chartColor2DarkHighContrast = Color(0xFFD8B08C)
+val chartColor3DarkHighContrast = Color(0xFF97C3AB)
+val chartColor4DarkHighContrast = Color(0xFFBFA9D4)
+val chartColor5DarkHighContrast = Color(0xFFDD9D9A)
+val chartColor6DarkHighContrast = Color(0xFF8CC4C7)
+val chartColor7DarkHighContrast = Color(0xFFC6B78C)
+val chartColor8DarkHighContrast = Color(0xFFD8A3BF)

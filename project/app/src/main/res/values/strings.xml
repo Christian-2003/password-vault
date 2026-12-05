@@ -39,6 +39,8 @@
     <string name="settings_data_exportInfo">Export your data from Password Vault</string>
     <string name="settings_data_importTitle">Import data</string>
     <string name="settings_data_importInfo">Import data to Password Vault</string>
+    <string name="settings_data_storageTitle">Storage</string>
+    <string name="settings_data_storageInfo">View more details about app storage and data</string>
     <string name="settings_help">Help</string>
     <string name="settings_help_helpMessagesTitle">Help messages</string>
     <string name="settings_help_helpMessagesInfo">Reactivate dismissed help messages</string>
@@ -91,6 +93,7 @@
         <item>Password security analysis: Reused passwords</item>
         <item>View tutorials and help pages</item>
         <item>View all software used by Password Vault</item>
+        <item>View details about app storage</item>
     </string-array>
 
 
@@ -120,5 +123,17 @@
     <!-- Screen through which users see all used software -->
     <string name="licenses_title">Used software</string>
     <string name="licenses_help">For legal reasons, Password Vault is required to disclose which third-party software is used internally.</string>
+
+
+    <!-- Screen through which users can see additional information about the app storage -->
+    <string name="storage_title">Storage</string>
+    <string name="storage_totalUsedLabel">%1$s used</string>
+    <string name="storage_totalDeviceLabel">%1$s total - %2$s free</string>
+    <string name="storage_help">See how much of your internal Storage is used by Password Vault.</string>
+    <string name="storage_itemsHeadline">Items</string>
+    <string name="storage_item_appLabel">Installation files</string>
+    <string name="storage_item_cacheLabel">Cache</string>
+    <string name="storage_item_accountsLabel">Accounts</string>
+    <string name="storage_item_additionalContentLabel">Additional content</string>
 
 </resources>

@@ -33,6 +33,7 @@ import de.christian2003.passwordvault.presentation.ui.legal.LegalScreen
 import de.christian2003.passwordvault.presentation.ui.licenses.LicensesScreen
 import de.christian2003.passwordvault.presentation.ui.main.MainScreen
 import de.christian2003.passwordvault.presentation.ui.settings.SettingsScreen
+import de.christian2003.passwordvault.presentation.ui.storage.StorageScreen
 import de.christian2003.passwordvault.presentation.viewmodels.DevSettingsViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.HelpMessagesViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.HelpPagesViewModel
@@ -41,6 +42,7 @@ import de.christian2003.passwordvault.presentation.viewmodels.LegalViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.LicensesViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.MainViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.SettingsViewModel
+import de.christian2003.passwordvault.presentation.viewmodels.StorageViewModel
 import kotlinx.serialization.Serializable
 import java.io.Serial
 
@@ -171,6 +173,9 @@ internal fun NavGraphBuilder.settingsFlow(
             onNavigateToLicenses = {
                 navController.navigate(LicensesDestination)
             },
+            onNavigateToStorage = {
+                navController.navigate(StorageDestination)
+            },
             onUseGlobalThemeChange = onUseGlobalThemeChange,
             onThemeContrastChange = onThemeContrastChange
         )
@@ -199,6 +204,13 @@ internal fun NavGraphBuilder.settingsFlow(
 
         //List of used software:
         licensesDestination(
+            onNavigateUp = {
+                navController.navigateUp()
+            }
+        )
+
+        //Storage information screen:
+        storageDestination(
             onNavigateUp = {
                 navController.navigateUp()
             }
@@ -244,6 +256,9 @@ private object HelpPagesDestination
 @Serializable
 private object LicensesDestination
 
+@Serializable
+private object StorageDestination
+
 
 
 private fun NavGraphBuilder.homeDestination(
@@ -277,6 +292,7 @@ private fun NavGraphBuilder.settingsDestination(
     onNavigateToImport: () -> Unit,
     onNavigateToDevSettings: () -> Unit,
     onNavigateToLicenses: () -> Unit,
+    onNavigateToStorage: () -> Unit,
     onUseGlobalThemeChange: (Boolean) -> Unit,
     onThemeContrastChange: (ThemeContrast) -> Unit
 ) {
@@ -294,6 +310,7 @@ private fun NavGraphBuilder.settingsDestination(
             onNavigateToImport = onNavigateToImport,
             onNavigateToDevSettings = onNavigateToDevSettings,
             onNavigateToLicenses = onNavigateToLicenses,
+            onNavigateToStorage = onNavigateToStorage,
             onUseGlobalThemeChange = onUseGlobalThemeChange,
             onThemeContrastChange = onThemeContrastChange
         )
@@ -358,3 +375,16 @@ private fun NavGraphBuilder.licensesDestination(
     }
 }
 
+
+private fun NavGraphBuilder.storageDestination(
+    onNavigateUp: () -> Unit
+) {
+    composable<StorageDestination> {
+        val viewModel: StorageViewModel = hiltViewModel()
+
+        StorageScreen(
+            viewModel = viewModel,
+            onNavigateUp = onNavigateUp
+        )
+    }
+}
