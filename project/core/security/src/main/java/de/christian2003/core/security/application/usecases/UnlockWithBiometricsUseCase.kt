@@ -59,6 +59,7 @@ class UnlockWithBiometricsUseCase @Inject internal constructor(
 
         try {
             if (biometricsKey == null || encryptedKekBytes == null || encryptedMasterKeyBytes == null) {
+                logger.warning("Biometrics have not yet been set up.")
                 throw UnlockFailedException("Biometrics have not yet been set up")
             }
 

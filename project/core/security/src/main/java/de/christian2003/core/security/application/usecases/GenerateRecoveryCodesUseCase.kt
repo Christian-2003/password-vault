@@ -1,5 +1,8 @@
 package de.christian2003.core.security.application.usecases
 
+import de.christian2003.build.processor.log.GenerateLogger
+import de.christian2003.core.log.domain.services.Logger
+import de.christian2003.core.log.infrastructure.PasswordVaultLoggerFactory
 import de.christian2003.core.security.application.services.RecoveryCodeEncoderService
 import kotlinx.coroutines.coroutineScope
 import java.security.SecureRandom
@@ -10,10 +13,18 @@ import javax.inject.Inject
  * Use case to generate recovery codes.
  *
  * @param recoveryCodeEncoderService    Service to encode recovery codes.
+ * @param loggerFactory                 Factory to create a logger.
  */
+@GenerateLogger
 class GenerateRecoveryCodesUseCase @Inject internal constructor(
-    private val recoveryCodeEncoderService: RecoveryCodeEncoderService
+    private val recoveryCodeEncoderService: RecoveryCodeEncoderService,
+    loggerFactory: PasswordVaultLoggerFactory
 ) {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(GenerateRecoveryCodesUseCase_LogMetadata.TAG)
 
     /**
      * Stores the number of recovery codes that are generated.
@@ -41,6 +52,8 @@ class GenerateRecoveryCodesUseCase @Inject internal constructor(
             val encoded: CharArray = recoveryCodeEncoderService.encode(recoveryCode)
             recoveryCodes.add(encoded)
         }
+
+        logger.info("Generated $numberOfRecoveryCodes recovery codes.")
 
         return@coroutineScope recoveryCodes
     }

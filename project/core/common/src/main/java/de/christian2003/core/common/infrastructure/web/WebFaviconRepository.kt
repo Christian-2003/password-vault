@@ -2,13 +2,15 @@ package de.christian2003.core.common.infrastructure.web
 
 import android.content.Context
 import android.graphics.drawable.Drawable
-import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
+import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.entities.WebResponse
 import de.christian2003.core.common.domain.repositories.FaviconRepository
 import de.christian2003.core.common.domain.services.ConnectivityCheckerService
 import de.christian2003.core.common.domain.services.WebRequestService
 import de.christian2003.core.common.infrastructure.web.ico.IcoConverter
+import de.christian2003.core.log.domain.services.Logger
+import de.christian2003.core.log.infrastructure.PasswordVaultLoggerFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -43,13 +45,21 @@ import javax.inject.Inject
  * @param webRequestService             Service for web requests.
  * @param connectivityCheckerService    Service to check whether an internet connection is available.
  * @param icoConverter                  Converter that can convert ICO data to PNG data.
+ * @param loggerFactory                 Factory to create a logger.
  */
+@GenerateLogger
 internal class WebFaviconRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val webRequestService: WebRequestService,
     private val connectivityCheckerService: ConnectivityCheckerService,
-    private val icoConverter: IcoConverter
+    private val icoConverter: IcoConverter,
+    loggerFactory: PasswordVaultLoggerFactory
 ): FaviconRepository {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(WebFaviconRepository_LogMetadata.TAG)
 
     /**
      * Requested size of the favicon queried. This is only a request, the actual size may be different.
@@ -127,7 +137,7 @@ internal class WebFaviconRepository @Inject constructor(
                             if (hoursPassedSinceLastFetch < 24) {
                                 //Less than a day has passed since the unfetchable icon was last tried to
                                 //be fetched:
-                                Log.i("Favicons", "Favicon for '$domain' will not be fetched, since fetching was tried $hoursPassedSinceLastFetch hours ago")
+                                logger.info("Favicon will not be fetched, since fetching was tried $hoursPassedSinceLastFetch hours ago.")
                                 return@withContext null
                             }
                         }
@@ -135,7 +145,7 @@ internal class WebFaviconRepository @Inject constructor(
                 }
             }
             catch (e: Exception) {
-                Log.w("Favicons", "Cannot check unfetchable domains: ${e.message ?: "Unknown exception"}")
+                logger.error("Cannot check unfetchable domains.", e)
             }
         }
 
@@ -152,13 +162,13 @@ internal class WebFaviconRepository @Inject constructor(
                     val pngBytes: ByteArray? = icoConverter.toPng(responseBytes)
                     if (pngBytes != null) {
                         faviconFile = saveBytesToFile(pngBytes, domain)
-                        Log.i("Favicons", "Fetched favicon for '$domain' with \"../favicon.ico\" endpoint")
+                        logger.info("Fetched favicon for with \"../favicon.ico\" endpoint.")
                     }
                 }
             }
         }
         catch (e: Exception) {
-            Log.w("Favicons", "Cannot fetch favicon for '$domain' with \"../favicon.ico\" endpoint: ${e.message ?: "Unknown exception"}")
+            logger.error("Cannot fetch favicon with \"../favicon.ico\" endpoint.", e)
         }
 
 
@@ -174,12 +184,12 @@ internal class WebFaviconRepository @Inject constructor(
                     if (responseBytes != null && responseBytes.isNotEmpty()) {
                         //Content contains the entire favicon, so it can be saved directly:
                         faviconFile = saveBytesToFile(responseBytes, domain)
-                        Log.i("Favicons", "Fetched favicon for '$domain' with \"www.google.com/s2/favicons\" endpoint")
+                        logger.info("Fetched favicon for with \"www.google.com/s2/favicons\" endpoint.")
                     }
                 }
             }
             catch (e: Exception) {
-                Log.w("Favicons", "Cannot fetch favicon for '$domain' with \"www.google.com/s2/favicons\" endpoint: ${e.message ?: "Unknown exception"}")
+                logger.error("Cannot fetch favicon with \"www.google.com/s2/favicons\" endpoint.", e)
             }
         }
 
@@ -235,7 +245,7 @@ internal class WebFaviconRepository @Inject constructor(
             }
         }
         catch (e: Exception) {
-            Log.i("Favicons", "Cannot remember unfetchable domain '$domain': ${e.message ?: "Unknown exception"}")
+            logger.error("Cannot remember unfetchable domain.", e)
         }
     }
 
@@ -260,7 +270,7 @@ internal class WebFaviconRepository @Inject constructor(
                 faviconFile.writeBytes(bytes)
             }
             catch (e: Exception) {
-                Log.e("Favicons", "Cannot create favicon file '${faviconFileName}': ${e.message ?: "Unknown exception"}")
+                logger.error("Cannot create favicon file.", e)
             }
         }
 

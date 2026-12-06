@@ -1,5 +1,8 @@
 package de.christian2003.core.security.application.usecases
 
+import de.christian2003.build.processor.log.GenerateLogger
+import de.christian2003.core.log.domain.services.Logger
+import de.christian2003.core.log.infrastructure.PasswordVaultLoggerFactory
 import de.christian2003.core.security.application.services.SaltGeneratorService
 import de.christian2003.core.security.application.services.SourceKeyService
 import de.christian2003.core.security.domain.entities.ChangePasswordSession
@@ -20,13 +23,22 @@ import javax.inject.Inject
  * @param readonlyAuthRepository    Repository to read auth data.
  * @param sourceKeyService          Service for source key handling.
  * @param saltGeneratorService      Service to generate salts.
+ * @param loggerFactory             Factory to create a logger.
  */
+@GenerateLogger
 class SaveChangePasswordSessionUseCase @Inject internal constructor(
     private val authRepository: AuthTransactionRepository,
     private val readonlyAuthRepository: ReadonlyAuthRepository,
     private val sourceKeyService: SourceKeyService,
-    private val saltGeneratorService: SaltGeneratorService
+    private val saltGeneratorService: SaltGeneratorService,
+    loggerFactory: PasswordVaultLoggerFactory
 ) {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(SaveChangePasswordSessionUseCase_LogMetadata.TAG)
+
 
     /**
      * Saves the provided session to permanent storage.
@@ -35,9 +47,11 @@ class SaveChangePasswordSessionUseCase @Inject internal constructor(
      */
     suspend fun save(session: ChangePasswordSession) {
         if (session.currentMasterPassword.isEmpty()) {
+            logger.warning("Current master password cannot be empty.")
             throw AuthSetupException("Current master password cannot be empty")
         }
         if (session.newMasterPassword.isEmpty()) {
+            logger.warning("New master password cannot be empty.")
             throw AuthSetupException("New master password cannot be empty")
         }
 
@@ -51,6 +65,11 @@ class SaveChangePasswordSessionUseCase @Inject internal constructor(
             saveMasterPassword(session.newMasterPassword, decryptedKekBytes)
 
             authRepository.commitTransaction()
+
+            logger.info("Saved session to change master password.")
+        }
+        catch (e: Exception) {
+            logger.error("Cannot save session to change master password.", e)
         }
         finally {
             decryptedKekBytes?.fill(0)

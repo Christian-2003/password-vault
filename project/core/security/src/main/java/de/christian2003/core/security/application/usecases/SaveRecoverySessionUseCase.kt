@@ -1,5 +1,8 @@
 package de.christian2003.core.security.application.usecases
 
+import de.christian2003.build.processor.log.GenerateLogger
+import de.christian2003.core.log.domain.services.Logger
+import de.christian2003.core.log.infrastructure.PasswordVaultLoggerFactory
 import de.christian2003.core.security.application.services.SaltGeneratorService
 import de.christian2003.core.security.application.services.SourceKeyService
 import de.christian2003.core.security.domain.entities.RecoverySession
@@ -22,13 +25,22 @@ import javax.inject.Inject
  * @param readonlyAuthRepository    Repository to read auth data.
  * @param saltGeneratorService      Service to generate salts.
  * @param sourceKeyService          Service for source key handling.
+ * @param loggerFactory             Factory to create a logger.
  */
+@GenerateLogger
 class SaveRecoverySessionUseCase @Inject internal constructor(
     private val authRepository: AuthTransactionRepository,
     private val readonlyAuthRepository: ReadonlyAuthRepository,
     private val saltGeneratorService: SaltGeneratorService,
-    private val sourceKeyService: SourceKeyService
+    private val sourceKeyService: SourceKeyService,
+    loggerFactory: PasswordVaultLoggerFactory
 ) {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(SaveRecoverySessionUseCase_LogMetadata.TAG)
+
 
     /**
      * Saves the provided session to permanent storage.
@@ -37,17 +49,21 @@ class SaveRecoverySessionUseCase @Inject internal constructor(
      */
     suspend fun save(session: RecoverySession) = coroutineScope {
         if (session.recoveryCode.isEmpty()) {
+            logger.warning("Recovery codes cannot be empty.")
             throw AuthSetupException("Recovery code cannot be empty")
         }
         if (session.newMasterPassword.isEmpty()) {
+            logger.warning("New master password cannot be empty.")
             throw AuthSetupException("New master password cannot be empty")
         }
         if (session.newRecoveryCodes.isEmpty()) {
+            logger.warning("New recovery codes cannot be empty.")
             throw AuthSetupException("New recovery codes cannot be empty")
         }
         else {
             session.newRecoveryCodes.forEach { recoveryCode ->
                 if (recoveryCode.isEmpty()) {
+                    logger.warning("New recovery code cannot be empty.")
                     throw AuthSetupException("New recovery code cannot be empty")
                 }
             }
@@ -78,8 +94,11 @@ class SaveRecoverySessionUseCase @Inject internal constructor(
             awaitAll(deferredMasterPassword, *deferredRecoveryCodes.toTypedArray())
 
             authRepository.commitTransaction()
+
+            logger.info("Saved recovery session.")
         }
         catch (e: Exception) {
+            logger.error("Cannot save recovery session.", e)
             throw e
         }
         finally {

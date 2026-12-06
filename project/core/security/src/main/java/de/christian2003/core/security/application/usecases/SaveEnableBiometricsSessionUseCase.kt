@@ -2,6 +2,9 @@ package de.christian2003.core.security.application.usecases
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import de.christian2003.build.processor.log.GenerateLogger
+import de.christian2003.core.log.domain.services.Logger
+import de.christian2003.core.log.infrastructure.PasswordVaultLoggerFactory
 import de.christian2003.core.security.application.services.SourceKeyService
 import de.christian2003.core.security.domain.entities.EnableBiometricsSession
 import de.christian2003.core.security.domain.entities.SecurityAliases
@@ -27,7 +30,9 @@ import javax.inject.Inject
  * @param sourceKeyService              Service for source key handling.
  * @param keyGeneratorService           Service for key generation.
  * @param cipherService                 Service for cryptographic operations.
+ * @param loggerFactory                 Factory to create a logger.
  */
+@GenerateLogger
 class SaveEnableBiometricsSessionUseCase @Inject internal constructor(
     private val authRepository: AuthTransactionRepository,
     private val readonlyAuthRepository: ReadonlyAuthRepository,
@@ -35,7 +40,14 @@ class SaveEnableBiometricsSessionUseCase @Inject internal constructor(
     private val sourceKeyService: SourceKeyService,
     private val keyGeneratorService: KeyGeneratorService,
     private val cipherService: CipherService,
+    loggerFactory: PasswordVaultLoggerFactory
 ) {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(SaveEnableBiometricsSessionUseCase_LogMetadata.TAG)
+
 
     /**
      * Saves the provided session data to enable biometric auth.
@@ -44,10 +56,12 @@ class SaveEnableBiometricsSessionUseCase @Inject internal constructor(
      */
     suspend fun save(session: EnableBiometricsSession) {
         if (!readonlyAuthRepository.isBiometricsAvailable()) {
+            logger.warning("Biometrics are unavailable.")
             throw AuthSetupException("Biometrics are unavailable")
         }
         if (readonlyAuthRepository.isBiometricsConfigured()) {
             //Authentication already configured
+            logger.info("Biometric authentication already configured. Nothing to save.")
             return
         }
         var decryptedKekBytes: ByteArray? = null
@@ -62,6 +76,11 @@ class SaveEnableBiometricsSessionUseCase @Inject internal constructor(
             saveBiometricsKey(decryptedKekBytes)
 
             authRepository.commitTransaction()
+
+            logger.info("Saved session to enable biometrics.")
+        }
+        catch (e: Exception) {
+            logger.error("Cannot save session to enable biometrics.", e)
         }
         finally {
             decryptedKekBytes?.fill(0)

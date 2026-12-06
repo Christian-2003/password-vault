@@ -2,6 +2,9 @@ package de.christian2003.core.security.application.usecases
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import de.christian2003.build.processor.log.GenerateLogger
+import de.christian2003.core.log.domain.services.Logger
+import de.christian2003.core.log.infrastructure.PasswordVaultLoggerFactory
 import de.christian2003.core.security.application.services.SaltGeneratorService
 import de.christian2003.core.security.application.services.SourceKeyService
 import de.christian2003.core.security.domain.entities.FirstTimeSetupSession
@@ -31,7 +34,9 @@ import javax.inject.Inject
  * @param keyGeneratorService           Service to generate keys.
  * @param saltGeneratorService          Service to generate salts.
  * @param sourceKeyService              Service for source key handling.
+ * @param loggerFactory                 Factory to create a logger.
  */
+@GenerateLogger
 class SaveFirstTimeSetupSessionUseCase @Inject internal constructor(
     private val authRepository: AuthTransactionRepository,
     private val hardwareBackedKeyRepository: HardwareBackedKeyRepository,
@@ -39,8 +44,15 @@ class SaveFirstTimeSetupSessionUseCase @Inject internal constructor(
     private val cipherService: CipherService,
     private val keyGeneratorService: KeyGeneratorService,
     private val saltGeneratorService: SaltGeneratorService,
-    private val sourceKeyService: SourceKeyService
+    private val sourceKeyService: SourceKeyService,
+    loggerFactory: PasswordVaultLoggerFactory
 ) {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(SaveFirstTimeSetupSessionUseCase_LogMetadata.TAG)
+
 
     /**
      * Saves the provided session to permanent storage.
@@ -49,14 +61,17 @@ class SaveFirstTimeSetupSessionUseCase @Inject internal constructor(
      */
     suspend fun save(session: FirstTimeSetupSession) = coroutineScope {
         if (session.masterPassword.isEmpty()) {
+            logger.warning("Master password cannot be empty.")
             throw AuthSetupException("Master password cannot be empty")
         }
         if (session.recoveryCodes.isEmpty()) {
+            logger.warning("No recovery codes provided.")
             throw AuthSetupException("No recovery codes provided")
         }
         else {
             session.recoveryCodes.forEach { recoveryCode ->
                 if (recoveryCode.isEmpty()) {
+                    logger.warning("Recovery code cannot be empty.")
                     throw AuthSetupException("Recovery code cannot be empty")
                 }
             }
@@ -92,8 +107,11 @@ class SaveFirstTimeSetupSessionUseCase @Inject internal constructor(
             awaitAll(*deferredRecoveryCodes.toTypedArray(), deferredMasterKey, deferredBiometrics)
 
             authRepository.commitTransaction()
+
+            logger.info("Saved setup session.")
         }
         catch (e: Exception) {
+            logger.error("Cannot save setup session.", e)
             throw e
         }
     }

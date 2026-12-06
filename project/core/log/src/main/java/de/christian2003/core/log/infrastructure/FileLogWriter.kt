@@ -84,10 +84,9 @@ internal class FileLogWriter @Inject constructor(
         builder.append("[${formatter.format(entry.timestamp)}] ")
         builder.append("[${entry.level}] ")
         builder.append("[${entry.tag}]: ")
-        builder.appendLine(entry.message)
+        builder.append(entry.message)
         if (entry.throwable != null) {
             builder.appendLine(entry.throwable.toString())
-            builder.appendLine() //Empty line after throwable stack trace
         }
 
         return builder.toString()

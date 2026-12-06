@@ -5,6 +5,9 @@ import android.content.SharedPreferences
 import androidx.biometric.BiometricManager
 import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
+import de.christian2003.build.processor.log.GenerateLogger
+import de.christian2003.core.log.domain.services.Logger
+import de.christian2003.core.log.infrastructure.PasswordVaultLoggerFactory
 import de.christian2003.core.security.domain.entities.SecurityAliases
 import de.christian2003.core.security.domain.exceptions.AuthTransactionException
 import de.christian2003.core.security.domain.repositories.AuthTransactionRepository
@@ -26,11 +29,19 @@ import javax.inject.Singleton
  * for modifications as well as the read-only repository for accessing data.
  *
  * @param context   Application context.
+ * @param loggerFactory Factory to create a logger.
  */
 @Singleton
+@GenerateLogger
 internal class SharedPreferencesAuthRepository @Inject constructor(
-    @param:ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context,
+    loggerFactory: PasswordVaultLoggerFactory
 ): AuthTransactionRepository, ReadonlyAuthRepository {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(SharedPreferencesAuthRepository_LogMetadata.TAG)
 
     /**
      * Preferences used to permanently store data.
@@ -85,6 +96,7 @@ internal class SharedPreferencesAuthRepository @Inject constructor(
         deleteBiometricsKek = false
         transactionStarted = true
         transactionCommited = false
+        logger.info("Begin transaction.")
     }
 
 
@@ -96,6 +108,7 @@ internal class SharedPreferencesAuthRepository @Inject constructor(
      */
     override fun commitTransaction() {
         if (!transactionStarted) {
+            logger.warning("Cannot commit transaction. No transaction started yet.")
             throw AuthTransactionException("Transaction cannot be committed, because it was not started")
         }
 
@@ -165,6 +178,8 @@ internal class SharedPreferencesAuthRepository @Inject constructor(
 
         transactionCommited = true
         transactionStarted = false
+
+        logger.info("Committed transaction.")
     }
 
 
@@ -225,6 +240,7 @@ internal class SharedPreferencesAuthRepository @Inject constructor(
         biometricsKekBytes: ByteArray
     ) {
         if (!transactionStarted) {
+            logger.warning("Cannot set biometrics because transaction has not started.")
             throw AuthTransactionException("Cannot set biometrics because transaction has not started")
         }
         this.biometricsKekBytes = biometricsKekBytes
@@ -236,6 +252,7 @@ internal class SharedPreferencesAuthRepository @Inject constructor(
      */
     override fun deleteBiometricsKek() {
         if (!transactionStarted) {
+            logger.warning("Cannot delete biometrics KEK because transaction has not started")
             throw AuthTransactionException("Cannot delete biometrics KEK because transaction has not started")
         }
         deleteBiometricsKek = true
@@ -252,6 +269,7 @@ internal class SharedPreferencesAuthRepository @Inject constructor(
         masterKeyBytes: ByteArray
     ) {
         if (!transactionStarted) {
+            logger.warning("Cannot set master key because transaction has not started")
             throw AuthTransactionException("Cannot set master key because transaction has not started")
         }
         this.masterKeyBytes = masterKeyBytes
