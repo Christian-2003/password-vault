@@ -44,10 +44,7 @@ class CanMasterKeyBeUnlockedUseCase @Inject internal constructor(
         masterKey?.fill(0)
 
         if (canBeUnlocked) {
-            logger.info("MK found that can be unlocked.")
-        }
-        else {
-            logger.info("No MKI found to unlock.")
+            logger.info("No MK found to unlock.")
         }
 
         return canBeUnlocked

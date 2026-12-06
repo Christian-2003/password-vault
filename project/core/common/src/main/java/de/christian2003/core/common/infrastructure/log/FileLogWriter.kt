@@ -86,6 +86,7 @@ internal class FileLogWriter @Inject constructor(
         builder.append("[${entry.tag}]: ")
         builder.append(entry.message)
         if (entry.throwable != null) {
+            builder.append('\n') //Move exception information to next line.
             builder.appendLine(entry.throwable.toString())
         }
 
