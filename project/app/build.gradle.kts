@@ -118,6 +118,7 @@ dependencies {
     implementation(project(":feature:search"))
     implementation(project(":feature:analysis"))
     implementation(project(":feature:export"))
+    implementation(project(":feature:diagnostics"))
 
     testImplementation(libs.junit)
 

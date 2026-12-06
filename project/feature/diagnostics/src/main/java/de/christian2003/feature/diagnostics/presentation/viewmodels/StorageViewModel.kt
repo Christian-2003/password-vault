@@ -1,4 +1,4 @@
-package de.christian2003.passwordvault.presentation.viewmodels
+package de.christian2003.feature.diagnostics.presentation.viewmodels
 
 import android.app.Application
 import android.app.usage.StorageStats
@@ -18,15 +18,16 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.christian2003.core.common.application.services.StorageUnitFormatterService
 import de.christian2003.core.ui.model.HelpCard
-import de.christian2003.passwordvault.R
-import de.christian2003.passwordvault.presentation.models.dto.StorageItemUiDto
-import de.christian2003.passwordvault.presentation.models.dto.StorageResultUiDto
+import de.christian2003.feature.diagnostics.R
+import de.christian2003.feature.diagnostics.presentation.models.dto.StorageItemUiDto
+import de.christian2003.feature.diagnostics.presentation.models.dto.StorageResultUiDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
 import javax.inject.Inject
+import kotlin.collections.forEach
 import kotlin.math.absoluteValue
 
 
@@ -140,9 +141,9 @@ internal class StorageViewModel @Inject constructor(
 
         //Generate result:
         val items: List<StorageItemUiDto> = listOf(
-            StorageItemUiDto(accountsSize + faviconsSize, R.string.storage_item_accountsLabel, R.drawable.ic_accounts),
+            StorageItemUiDto(accountsSize + faviconsSize, R.string.storage_item_accountsLabel, de.christian2003.core.ui.R.drawable.ic_accounts),
             StorageItemUiDto(additionalContentSize, R.string.storage_item_additionalContentLabel, de.christian2003.core.ui.R.drawable.ic_content),
-            StorageItemUiDto(totalCacheSize, R.string.storage_item_cacheLabel, de.christian2003.feature.analysis.R.drawable.ic_reuse),
+            StorageItemUiDto(totalCacheSize, R.string.storage_item_cacheLabel, de.christian2003.core.ui.R.drawable.ic_reuse),
             StorageItemUiDto(totalAppSize, R.string.storage_item_appLabel, de.christian2003.core.ui.R.drawable.launcher_foreground_flat)
         )
 

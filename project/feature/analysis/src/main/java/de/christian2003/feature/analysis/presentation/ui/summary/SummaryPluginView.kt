@@ -124,7 +124,7 @@ internal fun SummaryPluginView(
                 //Reused passwords:
                 ResultItem(
                     text = stringResource(R.string.result_label_reusedPasswords),
-                    painter = painterResource(R.drawable.ic_reuse),
+                    painter = painterResource(de.christian2003.core.ui.R.drawable.ic_reuse),
                     count = overview?.reusedPasswordCount ?: 0,
                     shape = MaterialShapes.SoftBurst,
                     modifier = Modifier.weight(1f)

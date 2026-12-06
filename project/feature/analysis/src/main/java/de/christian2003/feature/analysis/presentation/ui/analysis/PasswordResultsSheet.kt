@@ -385,7 +385,7 @@ private fun PasswordResultWeaknessesSecurityCriteria(
                 SecurityCriteria.PatternsAndSubstitutions -> painterResource(R.drawable.ic_patterns)
                 SecurityCriteria.DictionaryWords -> painterResource(R.drawable.ic_dictionary)
                 SecurityCriteria.CommonPassword -> painterResource(de.christian2003.core.ui.R.drawable.ic_copy)
-                SecurityCriteria.Reuse -> painterResource(R.drawable.ic_reuse)
+                SecurityCriteria.Reuse -> painterResource(de.christian2003.core.ui.R.drawable.ic_reuse)
                 null -> painterResource(R.drawable.ic_happy)
             },
             contentDescription = "",

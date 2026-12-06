@@ -4,10 +4,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.NavController
-import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
@@ -17,23 +14,22 @@ import de.christian2003.core.ui.theme.ThemeContrast
 import de.christian2003.feature.accounts.navigation.AccountDestination
 import de.christian2003.feature.accounts.navigation.AccountsDestination
 import de.christian2003.feature.accounts.navigation.accountsDestination
-import de.christian2003.feature.analysis.navigation.AnalysisDestination
 import de.christian2003.feature.auth.navigation.AuthSettingsFlow
 import de.christian2003.feature.autofill.navigation.AutofillSettingsFlow
+import de.christian2003.feature.diagnostics.navigation.StorageDestination
+import de.christian2003.feature.diagnostics.navigation.storageDestination
 import de.christian2003.feature.export.navigation.ExportsFlow
 import de.christian2003.feature.export.navigation.ImportsFlow
 import de.christian2003.feature.search.navigation.SearchDestination
 import de.christian2003.passwordvault.presentation.ui.devsettings.DevSettingsScreen
 import de.christian2003.passwordvault.presentation.ui.helpmessages.HelpMessagesScreen
 import de.christian2003.passwordvault.presentation.ui.helppages.HelpPagesScreen
-import de.christian2003.passwordvault.presentation.ui.home.HomePluginContext
 import de.christian2003.passwordvault.presentation.ui.home.HomePluginContextProvider
 import de.christian2003.passwordvault.presentation.ui.home.HomeView
 import de.christian2003.passwordvault.presentation.ui.legal.LegalScreen
 import de.christian2003.passwordvault.presentation.ui.licenses.LicensesScreen
 import de.christian2003.passwordvault.presentation.ui.main.MainScreen
 import de.christian2003.passwordvault.presentation.ui.settings.SettingsScreen
-import de.christian2003.passwordvault.presentation.ui.storage.StorageScreen
 import de.christian2003.passwordvault.presentation.viewmodels.DevSettingsViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.HelpMessagesViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.HelpPagesViewModel
@@ -42,9 +38,7 @@ import de.christian2003.passwordvault.presentation.viewmodels.LegalViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.LicensesViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.MainViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.SettingsViewModel
-import de.christian2003.passwordvault.presentation.viewmodels.StorageViewModel
 import kotlinx.serialization.Serializable
-import java.io.Serial
 
 
 // =============== Internal destinations ===============
@@ -256,10 +250,6 @@ private object HelpPagesDestination
 @Serializable
 private object LicensesDestination
 
-@Serializable
-private object StorageDestination
-
-
 
 private fun NavGraphBuilder.homeDestination(
     viewWrapper: @Composable (
@@ -369,20 +359,6 @@ private fun NavGraphBuilder.licensesDestination(
         val viewModel: LicensesViewModel = hiltViewModel()
 
         LicensesScreen(
-            viewModel = viewModel,
-            onNavigateUp = onNavigateUp
-        )
-    }
-}
-
-
-private fun NavGraphBuilder.storageDestination(
-    onNavigateUp: () -> Unit
-) {
-    composable<StorageDestination> {
-        val viewModel: StorageViewModel = hiltViewModel()
-
-        StorageScreen(
             viewModel = viewModel,
             onNavigateUp = onNavigateUp
         )

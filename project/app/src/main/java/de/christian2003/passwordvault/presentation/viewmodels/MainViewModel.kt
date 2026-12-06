@@ -29,8 +29,8 @@ internal class MainViewModel @Inject constructor(
         ),
         MainNavigationItemUiDto(
             label = R.string.main_destination_accounts,
-            icon = R.drawable.ic_accounts,
-            selectedIcon = R.drawable.ic_accounts_filled
+            icon = de.christian2003.core.ui.R.drawable.ic_accounts,
+            selectedIcon = de.christian2003.core.ui.R.drawable.ic_accounts_filled
         )
     )
 

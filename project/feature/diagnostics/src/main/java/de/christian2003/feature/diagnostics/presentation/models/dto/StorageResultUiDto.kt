@@ -1,4 +1,4 @@
-package de.christian2003.passwordvault.presentation.models.dto
+package de.christian2003.feature.diagnostics.presentation.models.dto
 
 
 /**

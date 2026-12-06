@@ -143,7 +143,7 @@ internal fun AnalysisScreen(
                         title = stringResource(R.string.analysis_overview_reuse_title),
                         subtitle = stringResource(R.string.analysis_overview_reuse_subtitle),
                         accountsCount = reusedAccountsCount,
-                        painter = painterResource(R.drawable.ic_reuse),
+                        painter = painterResource(de.christian2003.core.ui.R.drawable.ic_reuse),
                         shape = MaterialShapes.SoftBurst,
                         onClick = {
                             viewModel.showReusedPasswordsDialog()

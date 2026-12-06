@@ -1,4 +1,4 @@
-package de.christian2003.passwordvault.presentation.ui.storage
+package de.christian2003.feature.diagnostics.presentation.ui.storage
 
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
@@ -43,10 +43,10 @@ import de.christian2003.core.ui.composables.Shape
 import de.christian2003.core.ui.composables.SimpleBarChart
 import de.christian2003.core.ui.model.BarChartItemUiDto
 import de.christian2003.core.ui.theme.customColors
-import de.christian2003.passwordvault.R
-import de.christian2003.passwordvault.presentation.models.dto.StorageItemUiDto
-import de.christian2003.passwordvault.presentation.models.dto.StorageResultUiDto
-import de.christian2003.passwordvault.presentation.viewmodels.StorageViewModel
+import de.christian2003.feature.diagnostics.R
+import de.christian2003.feature.diagnostics.presentation.models.dto.StorageItemUiDto
+import de.christian2003.feature.diagnostics.presentation.models.dto.StorageResultUiDto
+import de.christian2003.feature.diagnostics.presentation.viewmodels.StorageViewModel
 
 
 /**

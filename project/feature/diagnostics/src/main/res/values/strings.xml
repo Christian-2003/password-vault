@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Screen through which users can see additional information about the app storage -->
+    <string name="storage_title">Storage</string>
+    <string name="storage_totalUsedLabel">%1$s used</string>
+    <string name="storage_totalDeviceLabel">%1$s total - %2$s free</string>
+    <string name="storage_help">See how much of your internal Storage is used by Password Vault.</string>
+    <string name="storage_itemsHeadline">Items</string>
+    <string name="storage_item_appLabel">Installation files</string>
+    <string name="storage_item_cacheLabel">Cache</string>
+    <string name="storage_item_accountsLabel">Accounts</string>
+    <string name="storage_item_additionalContentLabel">Additional content</string>
+
+</resources>
