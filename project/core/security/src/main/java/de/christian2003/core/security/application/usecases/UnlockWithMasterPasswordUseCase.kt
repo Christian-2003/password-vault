@@ -2,7 +2,7 @@ package de.christian2003.core.security.application.usecases
 
 import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.services.Logger
-import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.security.application.services.SourceKeyService
 import de.christian2003.core.security.domain.exceptions.UnlockFailedException
 import de.christian2003.core.security.domain.repositories.ReadonlyAuthRepository
@@ -26,7 +26,7 @@ class UnlockWithMasterPasswordUseCase @Inject internal constructor(
     private val unlockedMasterKeyRepository: UnlockedMasterKeyRepository,
     private val cipherService: CipherService,
     private val sourceKeyService: SourceKeyService,
-    loggerFactory: PasswordVaultLoggerFactory
+    loggerFactory: LoggerFactory
 ) {
 
     /**

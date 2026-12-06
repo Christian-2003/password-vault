@@ -2,7 +2,7 @@ package de.christian2003.core.security.application.usecases
 
 import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.services.Logger
-import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.security.domain.entities.SecurityAliases
 import de.christian2003.core.security.domain.repositories.AuthTransactionRepository
 import de.christian2003.core.security.domain.repositories.HardwareBackedKeyRepository
@@ -20,7 +20,7 @@ import javax.inject.Inject
 class DisableBiometricsUseCase @Inject internal constructor(
     private val authRepository: AuthTransactionRepository,
     private val hardwareBackedKeyRepository: HardwareBackedKeyRepository,
-    loggerFactory: PasswordVaultLoggerFactory
+    loggerFactory: LoggerFactory
 ) {
 
     /**

@@ -2,7 +2,7 @@ package de.christian2003.data.accounts.application.usecases
 
 import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.services.Logger
-import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.data.accounts.domain.entities.Account
 import de.christian2003.data.accounts.domain.entities.AccountDescriptor
 import de.christian2003.data.accounts.domain.entities.Detail
@@ -25,7 +25,7 @@ import javax.inject.Inject
 class CreateAccountUseCase @Inject internal constructor(
     private val accountRepository: AccountRepository,
     private val tagRepository: TagRepository,
-    loggerFactory: PasswordVaultLoggerFactory
+    loggerFactory: LoggerFactory
 ) {
 
     /**

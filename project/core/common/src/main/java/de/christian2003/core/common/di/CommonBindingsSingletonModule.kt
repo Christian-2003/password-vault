@@ -10,9 +10,11 @@ import de.christian2003.core.common.domain.services.ClipboardService
 import de.christian2003.core.common.domain.services.ConnectivityCheckerService
 import de.christian2003.core.common.domain.services.FilesystemService
 import de.christian2003.core.common.domain.services.LogWriter
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.common.domain.services.WebRequestService
 import de.christian2003.core.common.infrastructure.log.AndroidLogWriter
 import de.christian2003.core.common.infrastructure.log.FileLogWriter
+import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
 import de.christian2003.core.common.infrastructure.services.AndroidClipboardService
 import de.christian2003.core.common.infrastructure.services.AndroidConnectivityCheckerService
 import de.christian2003.core.common.infrastructure.services.AndroidFilesystemService
@@ -60,6 +62,11 @@ internal abstract class CommonBindingsSingletonModule {
     abstract fun bindFileLogWriter(
         impl: FileLogWriter
     ): LogWriter
+
+    @Binds
+    abstract fun bindLoggerFactory(
+        impl: PasswordVaultLoggerFactory
+    ): LoggerFactory
 
 
 

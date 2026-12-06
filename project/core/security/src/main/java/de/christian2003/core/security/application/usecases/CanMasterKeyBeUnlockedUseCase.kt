@@ -2,7 +2,7 @@ package de.christian2003.core.security.application.usecases
 
 import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.services.Logger
-import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.security.domain.repositories.ReadonlyAuthRepository
 import javax.inject.Inject
 
@@ -16,7 +16,7 @@ import javax.inject.Inject
 @GenerateLogger
 class CanMasterKeyBeUnlockedUseCase @Inject internal constructor(
     private val readonlyAuthRepository: ReadonlyAuthRepository,
-    loggerFactory: PasswordVaultLoggerFactory
+    loggerFactory: LoggerFactory
 ) {
 
     /**

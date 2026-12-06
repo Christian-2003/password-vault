@@ -4,7 +4,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.services.Logger
-import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.security.application.services.SaltGeneratorService
 import de.christian2003.core.security.application.services.SourceKeyService
 import de.christian2003.core.security.domain.entities.FirstTimeSetupSession
@@ -45,7 +45,7 @@ class SaveFirstTimeSetupSessionUseCase @Inject internal constructor(
     private val keyGeneratorService: KeyGeneratorService,
     private val saltGeneratorService: SaltGeneratorService,
     private val sourceKeyService: SourceKeyService,
-    loggerFactory: PasswordVaultLoggerFactory
+    loggerFactory: LoggerFactory
 ) {
 
     /**

@@ -9,7 +9,7 @@ import android.os.PersistableBundle
 import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.services.ClipboardService
 import de.christian2003.core.common.domain.services.Logger
-import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.LoggerFactory
 import javax.inject.Inject
 
 
@@ -22,7 +22,7 @@ import javax.inject.Inject
 @GenerateLogger
 internal class AndroidClipboardService @Inject constructor(
     private val clipboardManager: ClipboardManager,
-    loggerFactory: PasswordVaultLoggerFactory
+    loggerFactory: LoggerFactory
 ): ClipboardService {
 
     /**

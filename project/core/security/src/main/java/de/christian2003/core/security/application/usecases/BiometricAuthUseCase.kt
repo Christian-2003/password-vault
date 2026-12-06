@@ -3,7 +3,7 @@ package de.christian2003.core.security.application.usecases
 import dagger.hilt.android.scopes.ActivityScoped
 import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.services.Logger
-import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.security.domain.services.BiometricsService
 import javax.inject.Inject
 
@@ -18,7 +18,7 @@ import javax.inject.Inject
 @GenerateLogger
 class BiometricAuthUseCase @Inject internal constructor(
     private val biometricsService: BiometricsService,
-    loggerFactory: PasswordVaultLoggerFactory
+    loggerFactory: LoggerFactory
 ) {
 
     /**

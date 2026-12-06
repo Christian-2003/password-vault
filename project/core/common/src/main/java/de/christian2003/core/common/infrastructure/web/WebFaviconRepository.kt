@@ -10,7 +10,7 @@ import de.christian2003.core.common.domain.services.ConnectivityCheckerService
 import de.christian2003.core.common.domain.services.WebRequestService
 import de.christian2003.core.common.infrastructure.web.ico.IcoConverter
 import de.christian2003.core.common.domain.services.Logger
-import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.LoggerFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -53,7 +53,7 @@ internal class WebFaviconRepository @Inject constructor(
     private val webRequestService: WebRequestService,
     private val connectivityCheckerService: ConnectivityCheckerService,
     private val icoConverter: IcoConverter,
-    loggerFactory: PasswordVaultLoggerFactory
+    loggerFactory: LoggerFactory
 ): FaviconRepository {
 
     /**

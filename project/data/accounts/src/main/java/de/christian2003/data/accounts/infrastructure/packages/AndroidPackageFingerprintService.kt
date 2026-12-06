@@ -6,7 +6,7 @@ import android.content.pm.Signature
 import android.content.pm.SigningInfo
 import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.services.Logger
-import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.data.accounts.domain.services.PackageFingerprintService
 import java.io.ByteArrayInputStream
 import java.security.MessageDigest
@@ -25,7 +25,7 @@ import javax.inject.Inject
 @GenerateLogger
 internal class AndroidPackageFingerprintService @Inject constructor(
     private val packageManager: PackageManager,
-    loggerFactory: PasswordVaultLoggerFactory
+    loggerFactory: LoggerFactory
 ): PackageFingerprintService {
 
     /**

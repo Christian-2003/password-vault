@@ -7,7 +7,7 @@ import androidx.core.content.edit
 import dagger.hilt.android.qualifiers.ApplicationContext
 import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.services.Logger
-import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.security.domain.entities.SecurityAliases
 import de.christian2003.core.security.domain.exceptions.AuthTransactionException
 import de.christian2003.core.security.domain.repositories.AuthTransactionRepository
@@ -35,7 +35,7 @@ import javax.inject.Singleton
 @GenerateLogger
 internal class SharedPreferencesAuthRepository @Inject constructor(
     @param:ApplicationContext private val context: Context,
-    loggerFactory: PasswordVaultLoggerFactory
+    loggerFactory: LoggerFactory
 ): AuthTransactionRepository, ReadonlyAuthRepository {
 
     /**

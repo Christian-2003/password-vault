@@ -2,7 +2,7 @@ package de.christian2003.core.security.application.usecases
 
 import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.services.Logger
-import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.security.application.services.RecoveryCodeEncoderService
 import kotlinx.coroutines.coroutineScope
 import java.security.SecureRandom
@@ -18,7 +18,7 @@ import javax.inject.Inject
 @GenerateLogger
 class GenerateRecoveryCodesUseCase @Inject internal constructor(
     private val recoveryCodeEncoderService: RecoveryCodeEncoderService,
-    loggerFactory: PasswordVaultLoggerFactory
+    loggerFactory: LoggerFactory
 ) {
 
     /**
