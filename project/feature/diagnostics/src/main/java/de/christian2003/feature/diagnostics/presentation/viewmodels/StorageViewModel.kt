@@ -8,7 +8,6 @@ import android.os.Process
 import android.os.UserHandle
 import android.os.storage.StorageManager
 import android.os.storage.StorageVolume
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -16,10 +15,14 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.application.services.StorageUnitFormatterService
+import de.christian2003.core.common.domain.services.Logger
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.ui.model.HelpCard
 import de.christian2003.feature.diagnostics.R
 import de.christian2003.feature.diagnostics.presentation.models.dto.StorageItemUiDto
+import de.christian2003.feature.diagnostics.presentation.models.dto.StorageNavDestUiDto
 import de.christian2003.feature.diagnostics.presentation.models.dto.StorageResultUiDto
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -36,12 +39,20 @@ import kotlin.math.absoluteValue
  *
  * @param application                   Application.
  * @param storageUnitFormatterService   Service for formatting storage units.
+ * @param loggerFactory                 Factory to create a logger.
  */
 @HiltViewModel
+@GenerateLogger
 internal class StorageViewModel @Inject constructor(
     application: Application,
-    private val storageUnitFormatterService: StorageUnitFormatterService
+    private val storageUnitFormatterService: StorageUnitFormatterService,
+    loggerFactory: LoggerFactory
 ): AndroidViewModel(application) {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(StorageViewModel_LogMetadata.TAG)
 
     /**
      * Whether the help card is visible.
@@ -122,7 +133,7 @@ internal class StorageViewModel @Inject constructor(
                     totalCacheSize += stats.cacheBytes
                 }
                 catch (e: Exception) {
-                    Log.w("Storage", "Cannot query stats for volume '${volumeId}': ${e.message ?: "Unknown exception"}")
+                    logger.error("Cannot query stats for volume '${volumeId}'.", e)
                 }
             }
         }
@@ -138,12 +149,16 @@ internal class StorageViewModel @Inject constructor(
         val additionalContentDir = File(application.filesDir, "additionalContent")
         val additionalContentSize: Long = getDirSize(additionalContentDir)
 
+        val diagnosticsDir = File(application.filesDir, "logs")
+        val diagnosticsSize: Long = getDirSize(diagnosticsDir)
+
 
         //Generate result:
         val items: List<StorageItemUiDto> = listOf(
             StorageItemUiDto(accountsSize + faviconsSize, R.string.storage_item_accountsLabel, de.christian2003.core.ui.R.drawable.ic_accounts),
             StorageItemUiDto(additionalContentSize, R.string.storage_item_additionalContentLabel, de.christian2003.core.ui.R.drawable.ic_content),
             StorageItemUiDto(totalCacheSize, R.string.storage_item_cacheLabel, de.christian2003.core.ui.R.drawable.ic_reuse),
+            StorageItemUiDto(diagnosticsSize, R.string.storage_item_diagnosticsLabel, de.christian2003.core.ui.R.drawable.ic_recommendation, StorageNavDestUiDto.Logs),
             StorageItemUiDto(totalAppSize, R.string.storage_item_appLabel, de.christian2003.core.ui.R.drawable.launcher_foreground_flat)
         )
 
@@ -178,14 +193,14 @@ internal class StorageViewModel @Inject constructor(
                             dirSize += file.length()
                         }
                         catch (e: Exception) {
-                            Log.w("Storage", "Cannot calculate size of file '${file.path}': ${e.message ?: "Unknown exception"}")
+                            logger.error("Cannot calculate size of file '${file.path}'.", e)
                         }
                     }
                 }
             }
         }
         catch (e: Exception) {
-            Log.w("Storage", "Cannot calculate size of directory '${dir.path}': ${e.message ?: "Unknown exception"}")
+            logger.error("Cannot calculate size of directory '${dir.path}'.", e)
         }
 
         return dirSize

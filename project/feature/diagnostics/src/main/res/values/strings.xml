@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <resources>
 
     <!-- Screen through which users can see additional information about the app storage -->
@@ -11,5 +12,15 @@
     <string name="storage_item_cacheLabel">Cache</string>
     <string name="storage_item_accountsLabel">Accounts</string>
     <string name="storage_item_additionalContentLabel">Additional content</string>
+    <string name="storage_item_diagnosticsLabel">Diagnostics data</string>
+
+
+    <!-- Screen through which to view a list of all logs inside the app -->
+    <string name="logs_title">Logs</string>
+    <string name="logs_help">Logs help to analyze issues in the app and do not contain sensitive data. When reporting an issue, please always attach logs.</string>
+
+
+    <!-- Screen through which to view the content of a single log -->
+    <string name="log_titlePlaceholder">Log</string>
 
 </resources>

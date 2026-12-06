@@ -16,8 +16,8 @@ import de.christian2003.feature.accounts.navigation.AccountsDestination
 import de.christian2003.feature.accounts.navigation.accountsDestination
 import de.christian2003.feature.auth.navigation.AuthSettingsFlow
 import de.christian2003.feature.autofill.navigation.AutofillSettingsFlow
-import de.christian2003.feature.diagnostics.navigation.StorageDestination
-import de.christian2003.feature.diagnostics.navigation.storageDestination
+import de.christian2003.feature.diagnostics.navigation.StorageFlow
+import de.christian2003.feature.diagnostics.navigation.storageFlow
 import de.christian2003.feature.export.navigation.ExportsFlow
 import de.christian2003.feature.export.navigation.ImportsFlow
 import de.christian2003.feature.search.navigation.SearchDestination
@@ -168,7 +168,7 @@ internal fun NavGraphBuilder.settingsFlow(
                 navController.navigate(LicensesDestination)
             },
             onNavigateToStorage = {
-                navController.navigate(StorageDestination)
+                navController.navigate(StorageFlow)
             },
             onUseGlobalThemeChange = onUseGlobalThemeChange,
             onThemeContrastChange = onThemeContrastChange
@@ -203,11 +203,9 @@ internal fun NavGraphBuilder.settingsFlow(
             }
         )
 
-        //Storage information screen:
-        storageDestination(
-            onNavigateUp = {
-                navController.navigateUp()
-            }
+        //Storage information:
+        storageFlow(
+            navController = navController
         )
 
     }

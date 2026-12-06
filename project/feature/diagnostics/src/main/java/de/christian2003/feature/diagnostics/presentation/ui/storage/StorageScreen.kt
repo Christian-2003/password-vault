@@ -2,6 +2,7 @@ package de.christian2003.feature.diagnostics.presentation.ui.storage
 
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,6 +46,7 @@ import de.christian2003.core.ui.model.BarChartItemUiDto
 import de.christian2003.core.ui.theme.customColors
 import de.christian2003.feature.diagnostics.R
 import de.christian2003.feature.diagnostics.presentation.models.dto.StorageItemUiDto
+import de.christian2003.feature.diagnostics.presentation.models.dto.StorageNavDestUiDto
 import de.christian2003.feature.diagnostics.presentation.models.dto.StorageResultUiDto
 import de.christian2003.feature.diagnostics.presentation.viewmodels.StorageViewModel
 
@@ -52,13 +54,15 @@ import de.christian2003.feature.diagnostics.presentation.viewmodels.StorageViewM
 /**
  * Screen through which users can see the storage 'analysis' of Password Vault.
  *
- * @param viewModel     View model.
- * @param onNavigateUp  Callback to navigate up the nav stack.
+ * @param viewModel         View model.
+ * @param onNavigateUp      Callback to navigate up the nav stack.
+ * @param onNavigateToLogs  Callback to navigate to the list of logs.
  */
 @Composable
 internal fun StorageScreen(
     viewModel: StorageViewModel,
-    onNavigateUp: () -> Unit
+    onNavigateUp: () -> Unit,
+    onNavigateToLogs: () -> Unit
 ) {
     val storageResult: StorageResultUiDto? = viewModel.storageResult
     val chartColors: List<Color> = MaterialTheme.customColors.chartColors
@@ -140,6 +144,12 @@ internal fun StorageScreen(
                         },
                         onFormatSize = { size ->
                             viewModel.formatSize(size)
+                        },
+                        onNavigateToDest = { navDestination ->
+                            when (navDestination) {
+                                StorageNavDestUiDto.Logs -> onNavigateToLogs()
+                                else -> { /* No navigation */ }
+                            }
                         }
                     )
                 }
@@ -218,13 +228,14 @@ private fun TopSection(
 /**
  * Displays a single storage item from the list of storage items.
  *
- * @param item          Item to display.
- * @param isFirst       Whether it is the first item in the list.
- * @param isLast        Whether it is the last item in the list.
- * @param totalSize     Total size of the app installation.
- * @param color         Color for the item.
- * @param onFormatSize  Callback to format a size (in bytes).
- * @param modifier      Modifier.
+ * @param item              Item to display.
+ * @param isFirst           Whether it is the first item in the list.
+ * @param isLast            Whether it is the last item in the list.
+ * @param totalSize         Total size of the app installation.
+ * @param color             Color for the item.
+ * @param onFormatSize      Callback to format a size (in bytes).
+ * @param onNavigateToDest  Callback to navigate to any navigation destination.
+ * @param modifier          Modifier.
  */
 @Composable
 private fun StorageItem(
@@ -234,6 +245,7 @@ private fun StorageItem(
     totalSize: Long,
     color: Color,
     onFormatSize: (size: Long) -> String,
+    onNavigateToDest: (navDestination: StorageNavDestUiDto) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val label: String = stringResource(item.labelId)
@@ -254,6 +266,9 @@ private fun StorageItem(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
+                .clickable(item.navDestination != StorageNavDestUiDto.None) {
+                    onNavigateToDest(item.navDestination)
+                }
                 .padding(
                     horizontal = dimensionResource(de.christian2003.core.ui.R.dimen.padding_horizontal),
                     vertical = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical)
@@ -277,7 +292,7 @@ private fun StorageItem(
             }
 
             Column(
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.weight(1f)
             ) {
                 Row(
                     verticalAlignment = Alignment.Bottom,
@@ -309,6 +324,24 @@ private fun StorageItem(
                         .fillMaxWidth()
                         .padding(top = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical))
                         .height(8.dp)
+                )
+            }
+
+            if (item.navDestination != StorageNavDestUiDto.None) {
+                Icon(
+                    painter = painterResource(de.christian2003.core.ui.R.drawable.ic_next),
+                    contentDescription = "",
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier
+                        .padding(start = dimensionResource(de.christian2003.core.ui.R.dimen.padding_horizontal))
+                        .size(dimensionResource(de.christian2003.core.ui.R.dimen.image_xxs))
+                )
+            }
+            else {
+                Box(
+                    modifier = Modifier
+                        .padding(start = dimensionResource(de.christian2003.core.ui.R.dimen.padding_horizontal))
+                        .size(dimensionResource(de.christian2003.core.ui.R.dimen.image_xxs))
                 )
             }
         }
