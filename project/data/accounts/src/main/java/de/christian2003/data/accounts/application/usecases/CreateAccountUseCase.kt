@@ -1,5 +1,8 @@
 package de.christian2003.data.accounts.application.usecases
 
+import de.christian2003.build.processor.log.GenerateLogger
+import de.christian2003.core.common.domain.services.Logger
+import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
 import de.christian2003.data.accounts.domain.entities.Account
 import de.christian2003.data.accounts.domain.entities.AccountDescriptor
 import de.christian2003.data.accounts.domain.entities.Detail
@@ -16,11 +19,20 @@ import javax.inject.Inject
  *
  * @param accountRepository Repository to access the accounts.
  * @param tagRepository     Repository to access the tags.
+ * @param loggerFactory     Factory to create a logger.
  */
+@GenerateLogger
 class CreateAccountUseCase @Inject internal constructor(
     private val accountRepository: AccountRepository,
     private val tagRepository: TagRepository,
+    loggerFactory: PasswordVaultLoggerFactory
 ) {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(CreateAccountUseCase_LogMetadata.TAG)
+
 
     /**
      * Creates a new account.
@@ -51,7 +63,8 @@ class CreateAccountUseCase @Inject internal constructor(
         val allTags: List<Tag> = tagRepository.getAllTags().first()
         tags.forEach { tag ->
             if (!allTags.contains(tag)) {
-                throw IllegalStateException("Tag '$tag' cannot be added to account because it does not exist.")
+                logger.warning("Tag cannot be added to account because it does not exist.")
+                throw IllegalStateException("Tag cannot be added to account because it does not exist.")
             }
         }
 

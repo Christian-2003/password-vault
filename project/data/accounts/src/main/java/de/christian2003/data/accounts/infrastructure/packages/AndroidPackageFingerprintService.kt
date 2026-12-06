@@ -4,6 +4,9 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
 import android.content.pm.SigningInfo
+import de.christian2003.build.processor.log.GenerateLogger
+import de.christian2003.core.common.domain.services.Logger
+import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
 import de.christian2003.data.accounts.domain.services.PackageFingerprintService
 import java.io.ByteArrayInputStream
 import java.security.MessageDigest
@@ -11,17 +14,24 @@ import java.security.cert.Certificate
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
 import javax.inject.Inject
-import kotlin.math.sign
 
 
 /**
  * Implementation for the fingerprint service.
  *
  * @param packageManager    Package manager.
+ * @param loggerFactory     Factory to create a logger.
  */
+@GenerateLogger
 internal class AndroidPackageFingerprintService @Inject constructor(
-    private val packageManager: PackageManager
+    private val packageManager: PackageManager,
+    loggerFactory: PasswordVaultLoggerFactory
 ): PackageFingerprintService {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(AndroidPackageFingerprintService_LogMetadata.TAG)
 
     /**
      * Factory used to build certificates.
@@ -45,6 +55,7 @@ internal class AndroidPackageFingerprintService @Inject constructor(
         try {
             val signingInfo: SigningInfo? = getSigningInfo(packageName)
             if (signingInfo == null) {
+                logger.warning("Cannot get signing info for package.")
                 return null
             }
 
@@ -53,9 +64,11 @@ internal class AndroidPackageFingerprintService @Inject constructor(
                 return hash
             }
 
+            logger.warning("Signing info does not have any content signers.")
             return null
         }
-        catch (_: Exception) {
+        catch (e: Exception) {
+            logger.error("Cannot get package fingerprint.", e)
             return null
         }
     }
@@ -72,6 +85,7 @@ internal class AndroidPackageFingerprintService @Inject constructor(
         try {
             val signingInfo: SigningInfo? = getSigningInfo(packageName)
             if (signingInfo == null) {
+                logger.warning("Cannot get signing info for package.")
                 return false
             }
 
@@ -83,7 +97,9 @@ internal class AndroidPackageFingerprintService @Inject constructor(
                         return true
                     }
                 }
-                catch (_: Exception) { }
+                catch (e: Exception) {
+                    logger.error("Cannot generate fingerprint for content signer.", e)
+                }
             }
             signingInfo.signingCertificateHistory.forEach { signature ->
                 try {
@@ -93,10 +109,14 @@ internal class AndroidPackageFingerprintService @Inject constructor(
                         return true
                     }
                 }
-                catch (_: Exception) { }
+                catch (e: Exception) {
+                    logger.error("Cannot generate fingerprint for content signer history.", e)
+                }
             }
         }
-        catch (_: Exception) { }
+        catch (e: Exception) {
+            logger.error("Cannot validate whether APK content signer certificate is valid.", e)
+        }
         return false
     }
 

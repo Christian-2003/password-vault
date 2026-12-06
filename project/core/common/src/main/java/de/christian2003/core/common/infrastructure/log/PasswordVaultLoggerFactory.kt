@@ -1,6 +1,6 @@
-package de.christian2003.core.log.infrastructure
+package de.christian2003.core.common.infrastructure.log
 
-import de.christian2003.core.log.domain.services.Logger
+import de.christian2003.core.common.domain.services.Logger
 import javax.inject.Inject
 import javax.inject.Singleton
 

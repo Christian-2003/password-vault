@@ -8,8 +8,8 @@ import android.os.Looper
 import android.os.PersistableBundle
 import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.services.ClipboardService
-import de.christian2003.core.log.domain.services.Logger
-import de.christian2003.core.log.infrastructure.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.Logger
+import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
 import javax.inject.Inject
 
 

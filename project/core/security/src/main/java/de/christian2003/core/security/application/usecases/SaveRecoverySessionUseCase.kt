@@ -1,8 +1,8 @@
 package de.christian2003.core.security.application.usecases
 
 import de.christian2003.build.processor.log.GenerateLogger
-import de.christian2003.core.log.domain.services.Logger
-import de.christian2003.core.log.infrastructure.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.Logger
+import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
 import de.christian2003.core.security.application.services.SaltGeneratorService
 import de.christian2003.core.security.application.services.SourceKeyService
 import de.christian2003.core.security.domain.entities.RecoverySession

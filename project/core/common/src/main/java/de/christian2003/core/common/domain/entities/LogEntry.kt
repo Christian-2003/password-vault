@@ -1,4 +1,4 @@
-package de.christian2003.core.log.domain.entities
+package de.christian2003.core.common.domain.entities
 
 import java.time.LocalDateTime
 

@@ -9,8 +9,8 @@ import de.christian2003.core.common.domain.repositories.FaviconRepository
 import de.christian2003.core.common.domain.services.ConnectivityCheckerService
 import de.christian2003.core.common.domain.services.WebRequestService
 import de.christian2003.core.common.infrastructure.web.ico.IcoConverter
-import de.christian2003.core.log.domain.services.Logger
-import de.christian2003.core.log.infrastructure.PasswordVaultLoggerFactory
+import de.christian2003.core.common.domain.services.Logger
+import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File

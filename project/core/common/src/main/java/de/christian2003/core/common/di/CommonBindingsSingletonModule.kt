@@ -4,11 +4,15 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
 import de.christian2003.core.common.domain.repositories.FaviconRepository
 import de.christian2003.core.common.domain.services.ClipboardService
 import de.christian2003.core.common.domain.services.ConnectivityCheckerService
 import de.christian2003.core.common.domain.services.FilesystemService
+import de.christian2003.core.common.domain.services.LogWriter
 import de.christian2003.core.common.domain.services.WebRequestService
+import de.christian2003.core.common.infrastructure.log.AndroidLogWriter
+import de.christian2003.core.common.infrastructure.log.FileLogWriter
 import de.christian2003.core.common.infrastructure.services.AndroidClipboardService
 import de.christian2003.core.common.infrastructure.services.AndroidConnectivityCheckerService
 import de.christian2003.core.common.infrastructure.services.AndroidFilesystemService
@@ -44,6 +48,18 @@ internal abstract class CommonBindingsSingletonModule {
     abstract fun bindWebRequestService(
         impl: OkHttpWebRequestService
     ): WebRequestService
+
+    @Binds
+    @IntoSet
+    abstract fun bindAndroidLogWriter(
+        impl: AndroidLogWriter
+    ): LogWriter
+
+    @Binds
+    @IntoSet
+    abstract fun bindFileLogWriter(
+        impl: FileLogWriter
+    ): LogWriter
 
 
 

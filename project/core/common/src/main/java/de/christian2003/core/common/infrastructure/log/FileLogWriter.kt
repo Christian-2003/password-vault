@@ -1,9 +1,9 @@
-package de.christian2003.core.log.infrastructure
+package de.christian2003.core.common.infrastructure.log
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
-import de.christian2003.core.log.domain.entities.LogEntry
-import de.christian2003.core.log.domain.services.LogWriter
+import de.christian2003.core.common.domain.entities.LogEntry
+import de.christian2003.core.common.domain.services.LogWriter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

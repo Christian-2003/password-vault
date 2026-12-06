@@ -68,7 +68,6 @@ dependencies {
     implementation(libs.apache.commons.csv)
 
     implementation(project(":build:processor"))
-    implementation(project(":core:log"))
     implementation(project(":core:common"))
     implementation(project(":core:security"))
     implementation(project(":core:ui"))

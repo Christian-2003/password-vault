@@ -1,7 +1,7 @@
-package de.christian2003.core.log.infrastructure
+package de.christian2003.core.common.infrastructure.log
 
-import de.christian2003.core.log.domain.entities.LogEntry
-import de.christian2003.core.log.domain.services.LogWriter
+import de.christian2003.core.common.domain.entities.LogEntry
+import de.christian2003.core.common.domain.services.LogWriter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel

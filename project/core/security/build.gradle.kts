@@ -45,7 +45,7 @@ dependencies {
     implementation(libs.hilt.android)
 
     implementation(project(":build:processor"))
-    implementation(project(":core:log"))
+    implementation(project(":core:common"))
 
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)

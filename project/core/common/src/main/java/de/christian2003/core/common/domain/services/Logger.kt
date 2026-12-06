@@ -1,4 +1,4 @@
-package de.christian2003.core.log.domain.services
+package de.christian2003.core.common.domain.services
 
 
 /**

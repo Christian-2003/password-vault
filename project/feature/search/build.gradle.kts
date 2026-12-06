@@ -67,7 +67,6 @@ dependencies {
     implementation(libs.coil.svg)
 
     implementation(project(":build:processor"))
-    implementation(project(":core:log"))
     implementation(project(":core:security"))
     implementation(project(":core:common"))
     implementation(project(":core:ui"))

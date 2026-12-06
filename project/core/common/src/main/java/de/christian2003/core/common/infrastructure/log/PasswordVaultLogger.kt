@@ -1,8 +1,8 @@
-package de.christian2003.core.log.infrastructure
+package de.christian2003.core.common.infrastructure.log
 
-import de.christian2003.core.log.domain.entities.LogEntry
-import de.christian2003.core.log.domain.entities.LogLevel
-import de.christian2003.core.log.domain.services.Logger
+import de.christian2003.core.common.domain.entities.LogEntry
+import de.christian2003.core.common.domain.entities.LogLevel
+import de.christian2003.core.common.domain.services.Logger
 import java.time.LocalDateTime
 import javax.inject.Inject
 

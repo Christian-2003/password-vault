@@ -63,7 +63,6 @@ dependencies {
     implementation(libs.reorderable)
 
     implementation(project(":build:processor"))
-    implementation(project(":core:log"))
     implementation(project(":core:security"))
     implementation(project(":core:common"))
     implementation(project(":core:ui"))

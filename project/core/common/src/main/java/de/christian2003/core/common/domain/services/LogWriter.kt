@@ -1,6 +1,6 @@
-package de.christian2003.core.log.domain.services
+package de.christian2003.core.common.domain.services
 
-import de.christian2003.core.log.domain.entities.LogEntry
+import de.christian2003.core.common.domain.entities.LogEntry
 
 
 /**

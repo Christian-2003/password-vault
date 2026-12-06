@@ -48,7 +48,7 @@ dependencies {
     implementation(libs.hilt.android)
 
     implementation(project(":build:processor"))
-    implementation(project(":core:log"))
+    implementation(project(":core:common"))
     implementation(project(":data:accounts"))
 
     testImplementation(libs.junit)

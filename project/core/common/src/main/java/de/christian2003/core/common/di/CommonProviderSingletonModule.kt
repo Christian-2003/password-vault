@@ -7,6 +7,9 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import okhttp3.Cache
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -28,6 +31,10 @@ internal class CommonProviderSingletonModule {
     }
 
 
+    /**
+     * TODO:    This method is only required for the online lookup for the analysis.
+     * TODO:    Change online lookup to use web request service instead.
+     */
     @Provides
     fun provideOkHttpClient(
         @ApplicationContext context: Context
@@ -47,6 +54,13 @@ internal class CommonProviderSingletonModule {
                     .build()
             }
             .build()
+    }
+
+
+    @Provides
+    fun provideCoroutineScope(): CoroutineScope {
+        //Logging relies on file operations heavily, so we can safely assume that the IO dispatcher is best here
+        return CoroutineScope(SupervisorJob() + Dispatchers.IO)
     }
 
 }

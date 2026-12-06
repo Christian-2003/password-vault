@@ -1,9 +1,9 @@
-package de.christian2003.core.log.infrastructure
+package de.christian2003.core.common.infrastructure.log
 
 import android.util.Log
-import de.christian2003.core.log.domain.entities.LogEntry
-import de.christian2003.core.log.domain.entities.LogLevel
-import de.christian2003.core.log.domain.services.LogWriter
+import de.christian2003.core.common.domain.entities.LogEntry
+import de.christian2003.core.common.domain.entities.LogLevel
+import de.christian2003.core.common.domain.services.LogWriter
 import javax.inject.Inject
 
 

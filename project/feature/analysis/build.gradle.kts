@@ -65,7 +65,6 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
 
     implementation(project(":build:processor"))
-    implementation(project(":core:log"))
     implementation(project(":core:common"))
     implementation(project(":core:ui"))
     implementation(project(":data:accounts"))

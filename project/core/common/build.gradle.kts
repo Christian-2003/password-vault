@@ -59,7 +59,6 @@ dependencies {
     implementation(libs.coil.svg)
 
     implementation(project(":build:processor"))
-    implementation(project(":core:log"))
 
     testImplementation(libs.junit)
 

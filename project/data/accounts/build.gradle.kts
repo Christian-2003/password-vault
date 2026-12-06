@@ -48,7 +48,6 @@ dependencies {
     implementation(libs.hilt.android)
 
     implementation(project(":build:processor"))
-    implementation(project(":core:log"))
     implementation(project(":core:security"))
     implementation(project(":core:common"))
 
