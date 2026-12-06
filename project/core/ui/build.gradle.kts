@@ -42,6 +42,10 @@ android {
     }
 }
 
+ksp {
+    arg("module.name", project.path)
+}
+
 dependencies {
 
     implementation(libs.androidx.core.ktx)
@@ -54,10 +58,14 @@ dependencies {
     implementation(libs.accompanist.drawablepainter)
     implementation(libs.hilt.android)
 
+    implementation(project(":build:processor"))
+    implementation(project(":core:log"))
+
     testImplementation(libs.junit)
 
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 
     ksp(libs.hilt.compiler)
+    ksp(project(":build:processor"))
 }

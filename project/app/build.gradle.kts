@@ -76,6 +76,10 @@ android.applicationVariants.all {
     }
 }
 
+ksp {
+    arg("module.name", project.path)
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
@@ -103,6 +107,8 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.apache.commons.csv)
 
+    implementation(project(":build:processor"))
+    implementation(project(":core:log"))
     implementation(project(":core:security"))
     implementation(project(":core:ui"))
     implementation(project(":core:common"))
@@ -128,4 +134,5 @@ dependencies {
 
     ksp(libs.androidx.room.compiler)
     ksp(libs.hilt.compiler)
+    ksp(project(":build:processor"))
 }

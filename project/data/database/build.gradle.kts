@@ -4,7 +4,6 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
-
 android {
     namespace = "de.christian2003.data.database"
     compileSdk = 35
@@ -36,6 +35,9 @@ android {
     }
 }
 
+ksp {
+    arg("module.name", project.path)
+}
 
 dependencies {
     implementation(libs.androidx.core.ktx)
@@ -45,6 +47,8 @@ dependencies {
     implementation(libs.material)
     implementation(libs.hilt.android)
 
+    implementation(project(":build:processor"))
+    implementation(project(":core:log"))
     implementation(project(":data:accounts"))
 
     testImplementation(libs.junit)
@@ -63,4 +67,5 @@ dependencies {
 
     ksp(libs.androidx.room.compiler)
     ksp(libs.hilt.compiler)
+    ksp(project(":build:processor"))
 }

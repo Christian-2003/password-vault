@@ -42,6 +42,10 @@ android {
     }
 }
 
+ksp {
+    arg("module.name", project.path)
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
@@ -58,6 +62,8 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.reorderable)
 
+    implementation(project(":build:processor"))
+    implementation(project(":core:log"))
     implementation(project(":core:security"))
     implementation(project(":core:common"))
     implementation(project(":core:ui"))
@@ -69,4 +75,5 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
 
     ksp(libs.hilt.compiler)
+    ksp(project(":build:processor"))
 }

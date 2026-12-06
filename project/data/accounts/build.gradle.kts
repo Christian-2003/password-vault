@@ -34,6 +34,10 @@ android {
     }
 }
 
+ksp {
+    arg("module.name", project.path)
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
@@ -43,6 +47,8 @@ dependencies {
     implementation(libs.material)
     implementation(libs.hilt.android)
 
+    implementation(project(":build:processor"))
+    implementation(project(":core:log"))
     implementation(project(":core:security"))
     implementation(project(":core:common"))
 
@@ -62,4 +68,5 @@ dependencies {
 
     ksp(libs.androidx.room.compiler)
     ksp(libs.hilt.compiler)
+    ksp(project(":build:processor"))
 }

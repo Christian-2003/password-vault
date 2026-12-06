@@ -42,6 +42,10 @@ android {
     }
 }
 
+ksp {
+    arg("module.name", project.path)
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -60,6 +64,8 @@ dependencies {
     implementation(libs.squareup.okhttp)
     implementation(libs.kotlinx.serialization.json)
 
+    implementation(project(":build:processor"))
+    implementation(project(":core:log"))
     implementation(project(":core:common"))
     implementation(project(":core:ui"))
     implementation(project(":data:accounts"))
@@ -70,4 +76,5 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
 
     ksp(libs.hilt.compiler)
+    ksp(project(":build:processor"))
 }

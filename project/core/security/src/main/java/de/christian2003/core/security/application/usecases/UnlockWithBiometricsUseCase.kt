@@ -1,6 +1,9 @@
 package de.christian2003.core.security.application.usecases
 
 import dagger.hilt.android.scopes.ActivityScoped
+import de.christian2003.build.processor.log.GenerateLogger
+import de.christian2003.core.log.domain.services.Logger
+import de.christian2003.core.log.infrastructure.PasswordVaultLoggerFactory
 import de.christian2003.core.security.domain.entities.SecurityAliases
 import de.christian2003.core.security.domain.exceptions.UnlockFailedException
 import de.christian2003.core.security.domain.repositories.HardwareBackedKeyRepository
@@ -20,15 +23,24 @@ import javax.inject.Inject
  * @param unlockedMasterKeyRepository   Repository to set the unlocked MK after unlocking.
  * @param biometricsService             Service for biometric authentication.
  * @param cipherService                 Service for cryptographic operations.
+ * @param loggerFactory                 Factory to create a logger.
  */
 @ActivityScoped
+@GenerateLogger
 class UnlockWithBiometricsUseCase @Inject internal constructor(
     private val readonlyAuthRepository: ReadonlyAuthRepository,
     private val hardwareBackedKeyRepository: HardwareBackedKeyRepository,
     private val unlockedMasterKeyRepository: UnlockedMasterKeyRepository,
     private val biometricsService: BiometricsService,
-    private val cipherService: CipherService
+    private val cipherService: CipherService,
+    loggerFactory: PasswordVaultLoggerFactory
 ) {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(UnlockWithBiometricsUseCase_LogMetadata.TAG)
+
 
     /**
      * Unlocks the master key using biometrics.
@@ -52,29 +64,34 @@ class UnlockWithBiometricsUseCase @Inject internal constructor(
 
             //Authenticate:
             if (!readonlyAuthRepository.isBiometricsAvailable()) {
+                logger.info("Cannot login with biometrics. Biometrics unavailable.")
                 return false
             }
             val authResult: Boolean = biometricsService.authenticate()
             if (!authResult) {
                 //Biometric auth failed:
+                logger.info("Failed to login with biometrics.")
                 return false
             }
 
             //Decrypt KEK:
             decryptedKekBytes = try {
                 cipherService.decrypt(encryptedKekBytes, biometricsKey)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                logger.warning("Cannot decrypt KEK with biometrics: ${e.message ?: "Unknown exception"}")
                 return false
             }
 
             //Decrypt MK:
             decryptedMasterKeyBytes = try {
                 cipherService.decrypt(encryptedMasterKeyBytes, decryptedKekBytes)
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                logger.warning("Cannot decrypt MK with biometrics: ${e.message ?: "Unknown exception"}")
                 return false
             }
 
             unlockedMasterKeyRepository.setUnlockedMasterKeyBytes(decryptedMasterKeyBytes)
+            logger.info("Successful login with biometrics")
             return true
         }
         finally {

@@ -42,6 +42,10 @@ android {
     }
 }
 
+ksp {
+    arg("module.name", project.path)
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
@@ -62,6 +66,8 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.svg)
 
+    implementation(project(":build:processor"))
+    implementation(project(":core:log"))
     implementation(project(":core:security"))
     implementation(project(":core:common"))
     implementation(project(":core:ui"))
@@ -81,4 +87,5 @@ dependencies {
     androidTestImplementation(libs.kotlinx.coroutines.test)
 
     ksp(libs.hilt.compiler)
+    ksp(project(":build:processor"))
 }

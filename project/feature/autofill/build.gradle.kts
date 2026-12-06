@@ -42,6 +42,10 @@ android {
     }
 }
 
+ksp {
+    arg("module.name", project.path)
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
@@ -59,6 +63,8 @@ dependencies {
     implementation(libs.googlecode.libphonenumber)
     implementation(libs.hilt.android)
 
+    implementation(project(":build:processor"))
+    implementation(project(":core:log"))
     implementation(project(":core:security"))
     implementation(project(":core:common"))
     implementation(project(":core:ui"))
@@ -73,4 +79,5 @@ dependencies {
     androidTestImplementation(libs.androidx.espresso.core)
 
     ksp(libs.hilt.compiler)
+    ksp(project(":build:processor"))
 }

@@ -33,12 +33,19 @@ android {
     }
 }
 
+ksp {
+    arg("module.name", project.path)
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.biometric)
     implementation(libs.material)
     implementation(libs.hilt.android)
+
+    implementation(project(":build:processor"))
+    implementation(project(":core:log"))
 
     testImplementation(libs.junit)
     testImplementation(libs.mockito.core)
@@ -53,4 +60,5 @@ dependencies {
     androidTestImplementation(libs.kotlinx.coroutines.test)
 
     ksp(libs.hilt.compiler)
+    ksp(project(":build:processor"))
 }
