@@ -2,6 +2,7 @@ package de.christian2003.core.common.di
 
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.SharedPreferences
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -61,6 +62,14 @@ internal class CommonProviderSingletonModule {
     fun provideCoroutineScope(): CoroutineScope {
         //Logging relies on file operations heavily, so we can safely assume that the IO dispatcher is best here
         return CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    }
+
+
+    @Provides
+    fun provideSharedPreferences(
+        @ApplicationContext context: Context
+    ): SharedPreferences {
+        return context.getSharedPreferences("settings", Context.MODE_PRIVATE)
     }
 
 }

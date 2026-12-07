@@ -70,6 +70,21 @@
     <string name="settings_dev_declineLegalTitle">Revoke legal contract</string>
     <string name="settings_dev_declineLegalInfo">Declines Privacy Policy and Terms of Service</string>
     <string name="settings_dev_declineLegalSnackbarText">Legal contract revoked</string>
+    <string name="settings_dev_diagnostics">Diagnostics</string>
+    <string name="settings_dev_diagnostics_maxFileSizeTitle">Max log file size</string>
+    <string name="settings_dev_diagnostics_maxFileSizeInfo">%1$s MB</string>
+    <string name="settings_dev_diagnostics_maxDirSizeTitle">Max log directory size</string>
+    <string name="settings_dev_diagnostics_maxDirSizeInfo">%1$s MB</string>
+    <string name="settings_dev_diagnostics_retentionTimeTitle">Log retention time</string>
+    <plurals name="settings_dev_diagnostics_retentionTimeInfo">
+        <item quantity="one">%1$s Day</item>
+        <item quantity="other">%1$s Days</item>
+    </plurals>
+    <string name="settings_dev_diagnostics_cleanupDurationTitle">Duration between cleanups</string>
+    <plurals name="settings_dev_diagnostics_cleanupDurationInfo">
+        <item quantity="one">%1$s Hour</item>
+        <item quantity="other">%1$s Hours</item>
+    </plurals>
 
 
     <!-- Screen through which to enable / disable help messages -->

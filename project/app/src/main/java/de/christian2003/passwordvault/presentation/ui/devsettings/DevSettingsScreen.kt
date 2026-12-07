@@ -16,9 +16,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import de.christian2003.core.ui.composables.Headline
+import de.christian2003.core.ui.composables.HeadlineIndentation
 import de.christian2003.core.ui.composables.settings.LargeSettingsSwitch
 import de.christian2003.core.ui.composables.settings.SettingsItemButton
+import de.christian2003.core.ui.composables.settings.SettingsItemSelector
 import de.christian2003.core.ui.composables.settings.SettingsItemSwitch
 import de.christian2003.passwordvault.R
 import de.christian2003.passwordvault.presentation.viewmodels.DevSettingsViewModel
@@ -118,6 +122,67 @@ fun DevSettingsScreen(
                             snackbarHostState.showSnackbar(declineLegalSnackbarText)
                         }
                     }
+                )
+            }
+
+            item {
+                Headline(
+                    title = stringResource(R.string.settings_dev_diagnostics),
+                    indentation = HeadlineIndentation.PrefixIconLevel
+                )
+            }
+            item {
+                SettingsItemSelector(
+                    title = stringResource(R.string.settings_dev_diagnostics_maxFileSizeTitle),
+                    options = viewModel.diagnosticsMaxFileSizeOptions.map { sizeInMb ->
+                        stringResource(R.string.settings_dev_diagnostics_maxFileSizeInfo, sizeInMb)
+                    },
+                    selectedOption = viewModel.diagnosticsMaxFileSizeSelectedOption,
+                    onOptionSelected = { option ->
+                        viewModel.updateDiagnosticsMaxFileSizeSelectedOption(option)
+                    },
+                    prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_dev),
+                    isFirst = true
+                )
+            }
+            item {
+                SettingsItemSelector(
+                    title = stringResource(R.string.settings_dev_diagnostics_maxDirSizeTitle),
+                    options = viewModel.diagnosticsMaxDirSizeOptions.map { sizeInMb ->
+                        stringResource(R.string.settings_dev_diagnostics_maxDirSizeInfo, sizeInMb)
+                    },
+                    selectedOption = viewModel.diagnosticsMaxDirSizeSelectedOption,
+                    onOptionSelected = { option ->
+                        viewModel.updateDiagnosticsMaxDirSizeSelectedOption(option)
+                    },
+                    prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_dev)
+                )
+            }
+            item {
+                SettingsItemSelector(
+                    title = stringResource(R.string.settings_dev_diagnostics_retentionTimeTitle),
+                    options = viewModel.diagnosticsRetentionDaysOptions.map { retentionInDays ->
+                        pluralStringResource(R.plurals.settings_dev_diagnostics_retentionTimeInfo, retentionInDays, retentionInDays)
+                    },
+                    selectedOption = viewModel.diagnosticsRetentionDaysSelectedOption,
+                    onOptionSelected = { option ->
+                        viewModel.updateDiagnosticsRetentionDaysSelectedOption(option)
+                    },
+                    prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_dev)
+                )
+            }
+            item {
+                SettingsItemSelector(
+                    title = stringResource(R.string.settings_dev_diagnostics_cleanupDurationTitle),
+                    options = viewModel.diagnosticsCleanupDurationHoursOptions.map { cleanupInHours ->
+                        pluralStringResource(R.plurals.settings_dev_diagnostics_cleanupDurationInfo, cleanupInHours, cleanupInHours)
+                    },
+                    selectedOption = viewModel.diagnosticsCleanupDurationHoursSelectedOption,
+                    onOptionSelected = { option ->
+                        viewModel.updateDiagnosticsCleanupDurationHoursSelectedOption(option)
+                    },
+                    prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_dev),
+                    isLast = true
                 )
             }
         }
