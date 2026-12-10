@@ -12,6 +12,9 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import de.christian2003.core.common.domain.services.FilesystemService
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.OutputStream
 import javax.inject.Inject
 
 
@@ -126,6 +129,46 @@ internal class AndroidFilesystemService @Inject constructor(
         ensureExists(file)
 
         return getNameWithExtensionInternal(file)
+    }
+
+
+    /**
+     * Opens an output stream for the specified file.
+     *
+     * @param file          URI of the file to which to open an output stream.
+     * @return              Output stream to the specified file.
+     * @throws IOException  Cannot open the output stream.
+     */
+    override fun openOutputStream(file: Uri): OutputStream {
+        val parcelFileDescriptor: ParcelFileDescriptor? = context.contentResolver.openFileDescriptor(file, "w")
+        if (parcelFileDescriptor == null) {
+            throw IOException("Cannot open output stream for file '$file'")
+        }
+
+        return object : OutputStream() {
+            private val outputStream: OutputStream = FileOutputStream(parcelFileDescriptor.fileDescriptor)
+
+            override fun write (b: Int) {
+                outputStream.write(b)
+            }
+
+            override fun write(b: ByteArray?, off: Int, len: Int) {
+                outputStream.write(b, off, len)
+            }
+
+            override fun flush() {
+                outputStream.flush()
+            }
+
+            override fun close() {
+                try {
+                    outputStream.close()
+                }
+                finally {
+                    parcelFileDescriptor.close()
+                }
+            }
+        }
     }
 
 

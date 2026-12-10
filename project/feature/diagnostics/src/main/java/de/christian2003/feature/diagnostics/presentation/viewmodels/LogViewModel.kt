@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.application.usecases.GetLogFileFromFilenameUseCase
+import de.christian2003.core.common.application.usecases.GetLogRetentionPolicyUseCase
 import de.christian2003.core.common.domain.services.Logger
 import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.feature.diagnostics.presentation.models.dto.LogEntryUiDto

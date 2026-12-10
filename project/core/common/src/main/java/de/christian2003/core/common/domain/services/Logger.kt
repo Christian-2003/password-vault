@@ -33,7 +33,7 @@ interface Logger {
      * @param message   Message to log.
      * @param throwable Optional throwable.
      */
-    fun error(message: String, throwable: Throwable?)
+    fun error(message: String, throwable: Throwable? = null)
 
     /**
      * Logs a fatal error message.
@@ -41,6 +41,6 @@ interface Logger {
      * @param message   Message to log.
      * @param throwable Optional throwable.
      */
-    fun fatal(message: String, throwable: Throwable?)
+    fun fatal(message: String, throwable: Throwable? = null)
 
 }

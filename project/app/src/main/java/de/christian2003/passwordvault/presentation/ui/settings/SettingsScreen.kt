@@ -186,7 +186,7 @@ internal fun SettingsScreen(
                 SettingsItemButton(
                     title = stringResource(R.string.settings_data_exportTitle),
                     info = stringResource(R.string.settings_data_exportInfo),
-                    prefixIcon = painterResource(R.drawable.ic_upload),
+                    prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_upload),
                     endIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_next),
                     isFirst = true,
                     isLast = false,

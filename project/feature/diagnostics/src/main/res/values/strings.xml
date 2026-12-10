@@ -17,6 +17,12 @@
 
     <!-- Screen through which to view a list of all logs inside the app -->
     <string name="logs_title">Logs</string>
+    <string name="logs_infoLabel">Logs are stored for %1$d days and do not contain any sensitive data</string>
+    <string name="logs_exportButton">Export logs</string>
+    <string name="logs_exportFilename">password-vault_logs_%1$s.zip</string>
+    <string name="logs_exportSuccess">Successfully exported logs</string>
+    <string name="logs_exportError">Logs could not be exported</string>
+    <string name="logs_listHeadline">All Logs</string>
     <string name="logs_help">Logs help to analyze issues in the app and do not contain sensitive data. When reporting an issue, please always attach logs.</string>
 
 

@@ -150,7 +150,7 @@ class DevSettingsViewModel @Inject constructor(
     fun updateDiagnosticsRetentionDaysSelectedOption(option: Int) {
         if (option != diagnosticsRetentionDaysSelectedOption && option >= 0 && option < diagnosticsRetentionDaysOptions.size) {
             val policy: LogRetentionPolicy = logRetentionPolicy.copy(
-                retentionMillis = diagnosticsMaxDirSizeOptions[option].toLong() * 1000 * 60 * 60 * 24
+                retentionMillis = diagnosticsRetentionDaysOptions[option].toLong() * 1000 * 60 * 60 * 24
             )
             updateLogRetentionPolicyUseCase.updateRetentionPolicy(policy)
             diagnosticsRetentionDaysSelectedOption = option

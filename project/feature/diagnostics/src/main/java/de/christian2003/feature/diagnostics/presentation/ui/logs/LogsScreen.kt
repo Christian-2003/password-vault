@@ -1,5 +1,8 @@
 package de.christian2003.feature.diagnostics.presentation.ui.logs
 
+import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -14,23 +17,34 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import de.christian2003.core.ui.composables.Headline
 import de.christian2003.core.ui.composables.HelpCard
 import de.christian2003.core.ui.composables.ListItemContainer
 import de.christian2003.core.ui.composables.NavigationBarProtection
@@ -38,6 +52,9 @@ import de.christian2003.core.ui.composables.Shape
 import de.christian2003.feature.diagnostics.R
 import de.christian2003.feature.diagnostics.presentation.models.dto.LogUiDto
 import de.christian2003.feature.diagnostics.presentation.viewmodels.LogsViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 
@@ -54,13 +71,37 @@ internal fun LogsScreen(
     onNavigateUp: () -> Unit,
     onNavigateToLog: (filename: String) -> Unit
 ) {
+    val scope: CoroutineScope = rememberCoroutineScope()
+    val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
+
+    val context: Context = LocalContext.current
+
     val allLogFiles: List<LogUiDto>? = viewModel.allLogFiles
+
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+        if (uri != null) {
+            scope.launch(Dispatchers.IO) {
+                val result: Boolean = viewModel.exportLogs(uri)
+
+                val message: String = if (result) {
+                    context.getString(R.string.logs_exportSuccess)
+                } else {
+                    context.getString(R.string.logs_exportError)
+                }
+
+                snackbarHostState.showSnackbar(message)
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
             TopBar(
                 onNavigateUp = onNavigateUp
             )
+        },
+        snackbarHost = {
+            SnackbarHost(snackbarHostState)
         }
     ) { innerPadding ->
         if (allLogFiles == null) {
@@ -102,6 +143,23 @@ internal fun LogsScreen(
                     }
                 }
 
+                item {
+                    TopSection(
+                        retentionDays = viewModel.retentionDays,
+                        onExportClick = {
+                            val now: LocalDate = LocalDate.now()
+                            val nowFormatted: String = viewModel.formatDate(now)
+                            val filename: String = context.getString(R.string.logs_exportFilename, nowFormatted)
+
+                            exportLauncher.launch(filename)
+                        }
+                    )
+                }
+
+                item {
+                    Headline(stringResource(R.string.logs_listHeadline))
+                }
+
                 itemsIndexed(allLogFiles) { index, file ->
                     LogListItem(
                         log = file,
@@ -125,6 +183,47 @@ internal fun LogsScreen(
             }
 
             NavigationBarProtection(bottomPadding)
+        }
+    }
+}
+
+
+@Composable
+private fun TopSection(
+    retentionDays: Int,
+    onExportClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(
+                horizontal = dimensionResource(de.christian2003.core.ui.R.dimen.margin_horizontal)
+            )
+    ) {
+        Text(
+            text = stringResource(R.string.logs_infoLabel, retentionDays),
+            color = MaterialTheme.colorScheme.onSurface,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedButton(
+            onClick = onExportClick
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    painterResource(de.christian2003.core.ui.R.drawable.ic_upload),
+                    contentDescription = "",
+                    modifier = Modifier.padding(end = 8.dp)
+                )
+                Text(stringResource(R.string.logs_exportButton))
+            }
         }
     }
 }
