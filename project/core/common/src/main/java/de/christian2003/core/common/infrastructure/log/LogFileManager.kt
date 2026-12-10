@@ -144,7 +144,7 @@ internal class LogFileManager @Inject constructor(
 
         val existingFiles: List<File> = logsDir.listFiles()
             .orEmpty()
-            .filter { it.name.matches(Regex("""${Regex.escape(logNamePrefix)}-\d{3}\.log""")) }
+            .filter { it.name.matches(Regex("""${Regex.escape(logNamePrefix)}_\d{3}\.log""")) }
             .sortedBy { it.name }
 
         val latestFile: File? = existingFiles.lastOrNull()
@@ -154,7 +154,7 @@ internal class LogFileManager @Inject constructor(
 
         val nextIndex = (existingFiles.size).toString().padStart(3, '0')
 
-        val nextLogFile = File(logsDir, "$logNamePrefix-$nextIndex.log")
+        val nextLogFile = File(logsDir, "${logNamePrefix}_${nextIndex}.log")
         return nextLogFile
     }
 

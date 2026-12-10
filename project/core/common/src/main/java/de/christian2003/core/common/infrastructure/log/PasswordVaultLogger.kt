@@ -1,5 +1,6 @@
 package de.christian2003.core.common.infrastructure.log
 
+import de.christian2003.core.common.BuildConfig
 import de.christian2003.core.common.domain.entities.LogEntry
 import de.christian2003.core.common.domain.entities.LogLevel
 import de.christian2003.core.common.domain.services.Logger
@@ -27,14 +28,17 @@ internal class PasswordVaultLogger @Inject constructor(
      * @param message   Message to log.
      */
     override fun debug(message: String) {
-        val entry = LogEntry(
-            timestamp = LocalDateTime.now(),
-            level = LogLevel.Debug,
-            tag = tag,
-            message = message
-        )
+        //Only log debugging entries if app was built using DEBUG config:
+        if (BuildConfig.DEBUG) {
+            val entry = LogEntry(
+                timestamp = LocalDateTime.now(),
+                level = LogLevel.Debug,
+                tag = tag,
+                message = message
+            )
 
-        log(entry)
+            log(entry)
+        }
     }
 
 

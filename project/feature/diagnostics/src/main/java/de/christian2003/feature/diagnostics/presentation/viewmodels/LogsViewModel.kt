@@ -114,25 +114,14 @@ internal class LogsViewModel @Inject constructor(
 
         val formatter: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
-        val files: List<File> = getAllLogFilesUseCase.getAllLogFiles()
-        files.forEach { file ->
+        val files: Map<File, LocalDate> = getAllLogFilesUseCase.getAllLogFiles()
+        files.forEach { (file, date) ->
             val name: String = file.name
             val size: Long = file.length()
 
             //Log file name is always "app_<date>.log
             val underscoreIndex: Int = name.lastIndexOf('_')
-            val separatorIndex: Int = name.lastIndexOf('.')
-
-            var date: LocalDate? = null
-            if (underscoreIndex != -1 && separatorIndex != -1 && (underscoreIndex + 1) < separatorIndex) {
-                try {
-                    val formattedDate: String = name.substring(underscoreIndex + 1, separatorIndex)
-                    date = LocalDate.from(formatter.parse(formattedDate))
-                }
-                catch (e: Exception) {
-                    logger.error("Cannot get date from log file '$name'.", e)
-                }
-            }
+            val separatorIndex: Int = name.lastIndexOf('-')
 
             val dto = LogUiDto(
                 file = file,
