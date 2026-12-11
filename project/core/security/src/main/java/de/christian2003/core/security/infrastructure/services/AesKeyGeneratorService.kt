@@ -1,5 +1,6 @@
 package de.christian2003.core.security.infrastructure.services
 
+import android.content.pm.PackageManager
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import de.christian2003.core.security.domain.services.KeyGeneratorService
@@ -11,8 +12,12 @@ import javax.inject.Inject
 
 /**
  * Generator can generate cryptographic key for AES.
+ *
+ * @param packageManager    Package manager.
  */
-internal class AesKeyGeneratorService @Inject constructor(): KeyGeneratorService {
+internal class AesKeyGeneratorService @Inject constructor(
+    private val packageManager: PackageManager
+): KeyGeneratorService {
 
     /**
      * Generates a cryptographic key.
@@ -38,10 +43,17 @@ internal class AesKeyGeneratorService @Inject constructor(): KeyGeneratorService
      * @return      Spec for the key generation.
      */
     override fun getKeyGenParameterSpec(alias: String): KeyGenParameterSpec {
-        val keyGenParameterSpec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+        val hasStrongBox: Boolean = packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)
+
+        val builder = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-            .build()
+
+        if (hasStrongBox) {
+            builder.setIsStrongBoxBacked(true)
+        }
+
+        val keyGenParameterSpec = builder.build()
 
         return keyGenParameterSpec
     }
@@ -56,13 +68,20 @@ internal class AesKeyGeneratorService @Inject constructor(): KeyGeneratorService
      * @return          Spec for the key generation.
      */
     override fun getKeyGenParameterSpecForSecureKey(alias: String, timeout: Int): KeyGenParameterSpec {
-        val keyGenParameterSpec = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+        val hasStrongBox: Boolean = packageManager.hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE)
+
+        val builder = KeyGenParameterSpec.Builder(alias, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
             .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
             .setUserAuthenticationRequired(true)
             .setInvalidatedByBiometricEnrollment(false)
             .setUserAuthenticationParameters(timeout, KeyProperties.AUTH_BIOMETRIC_STRONG)
-            .build()
+
+        if (hasStrongBox) {
+            builder.setIsStrongBoxBacked(true)
+        }
+
+        val keyGenParameterSpec = builder.build()
 
         return keyGenParameterSpec
     }
