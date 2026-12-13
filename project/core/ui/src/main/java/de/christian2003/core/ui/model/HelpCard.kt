@@ -38,7 +38,9 @@ enum class HelpCard(
 
     Storage("help_storage"),
 
-    Logs("help_logs");
+    Logs("help_logs"),
+
+    ExportData("help_export");
 
 
     fun getVisible(context: Context): Boolean {

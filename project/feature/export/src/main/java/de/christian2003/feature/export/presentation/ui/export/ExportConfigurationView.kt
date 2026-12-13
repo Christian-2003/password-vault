@@ -5,6 +5,8 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -24,7 +26,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
@@ -33,12 +37,15 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import de.christian2003.core.ui.composables.Headline
 import de.christian2003.core.ui.composables.HeadlineIndentation
+import de.christian2003.core.ui.composables.HelpCard
 import de.christian2003.core.ui.composables.TextInput
 import de.christian2003.core.ui.model.InputError
+import de.christian2003.core.ui.theme.customColors
 import de.christian2003.feature.export.R
 import de.christian2003.feature.export.domain.entities.ExportDescriptor
 
@@ -46,6 +53,7 @@ import de.christian2003.feature.export.domain.entities.ExportDescriptor
 @Composable
 internal fun ExportConfigurationView(
     descriptor: ExportDescriptor,
+    isHelpCardVisible: Boolean,
     directoryUri: Uri?,
     fileName: String,
     selectedAccountsCount: Int,
@@ -56,6 +64,7 @@ internal fun ExportConfigurationView(
     fileNameError: InputError?,
     passwordError: InputError?,
     repeatPasswordError: InputError?,
+    onDismissHelpCard: () -> Unit,
     onDirectoryUriChange: (Uri) -> Unit,
     onSelectAccounts: () -> Unit,
     onSelectFiles: () -> Unit,
@@ -72,6 +81,27 @@ internal fun ExportConfigurationView(
     Column(
         modifier = modifier.verticalScroll(rememberScrollState())
     ) {
+        //Help card:
+        AnimatedVisibility(isHelpCardVisible) {
+            HelpCard(
+                text = stringResource(descriptor.helpTextId),
+                onDismiss = onDismissHelpCard,
+                modifier = Modifier.padding(
+                    horizontal = dimensionResource(de.christian2003.core.ui.R.dimen.margin_horizontal),
+                    vertical = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical)
+                )
+            )
+        }
+
+        //Encryption info:
+        EncryptionInfo(
+            isEncrypted = descriptor.isExportEncrypted,
+            modifier = Modifier.padding(
+                horizontal = dimensionResource(de.christian2003.core.ui.R.dimen.margin_horizontal),
+                vertical = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical)
+            )
+        )
+
         Headline(
             title = stringResource(R.string.export_title_location),
             indentation = HeadlineIndentation.TextInputPrefixIconLevel
@@ -202,6 +232,79 @@ internal fun ExportConfigurationView(
                     end = dimensionResource(de.christian2003.core.ui.R.dimen.margin_horizontal),
                     bottom = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical)
                 )
+            )
+        }
+    }
+}
+
+
+/**
+ * Displays information to the user about whether the generated export will be encrypted or not.
+ *
+ * @param isEncrypted   Whether the export is encrypted.
+ * @param modifier      Modifier.
+ */
+@Composable
+private fun EncryptionInfo(
+    isEncrypted: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val backgroundColor: Color = if (isEncrypted) {
+        MaterialTheme.customColors.successColors.successContainer
+    } else {
+        MaterialTheme.colorScheme.errorContainer
+    }
+
+    val foregroundColor: Color = if (isEncrypted) {
+        MaterialTheme.customColors.successColors.onSuccessContainer
+    } else {
+        MaterialTheme.colorScheme.onErrorContainer
+    }
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(backgroundColor)
+            .padding(
+                horizontal = dimensionResource(de.christian2003.core.ui.R.dimen.margin_horizontal),
+                vertical = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical)
+            )
+    ) {
+        Icon(
+            painter = if (isEncrypted) {
+                painterResource(de.christian2003.core.ui.R.drawable.ic_check_filled)
+            } else {
+                painterResource(de.christian2003.core.ui.R.drawable.ic_error)
+            },
+            contentDescription = "",
+            tint = foregroundColor,
+            modifier = Modifier.padding(end = dimensionResource(de.christian2003.core.ui.R.dimen.padding_horizontal))
+        )
+        Column {
+            Text(
+                text = if (isEncrypted) {
+                    stringResource(R.string.export_info_encryptedTitle)
+                } else {
+                    stringResource(R.string.export_info_decryptedTitle)
+                },
+                color = foregroundColor,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = if (isEncrypted) {
+                    stringResource(R.string.export_info_encryptedText)
+                } else {
+                    stringResource(R.string.export_info_decryptedText)
+                },
+                color = foregroundColor,
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

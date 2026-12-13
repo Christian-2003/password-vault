@@ -36,7 +36,8 @@ internal class ServicesViewModel @Inject constructor(
                         id = exportDescriptor.id,
                         serviceMimeTypes = setOf(exportDescriptor.exportFileMimeType),
                         titleId = exportDescriptor.titleId,
-                        subtitleId = exportDescriptor.subtitleId
+                        subtitleId = exportDescriptor.subtitleId,
+                        isEncrypted = exportDescriptor.isExportEncrypted
                     )
                 }
         }
@@ -51,7 +52,8 @@ internal class ServicesViewModel @Inject constructor(
                         id = exportDescriptor.id,
                         serviceMimeTypes = exportDescriptor.importFileMimeTypes,
                         titleId = exportDescriptor.titleId,
-                        subtitleId = exportDescriptor.subtitleId
+                        subtitleId = exportDescriptor.subtitleId,
+                        isEncrypted = null
                     )
                 }
         }

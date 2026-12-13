@@ -110,6 +110,7 @@
         <item>View all software used by Password Vault</item>
         <item>View details about app storage</item>
         <item>List of diagnostic logs</item>
+        <item>Export data</item>
     </string-array>
 
 

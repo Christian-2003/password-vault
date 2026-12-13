@@ -5,6 +5,8 @@
     <!-- Screen through which to select an export / import service -->
     <string name="services_title_export">Export data</string>
     <string name="services_title_import">Import data</string>
+    <string name="services_label_encrypted">Encrypted</string>
+    <string name="services_label_decrypted">Not encrypted</string>
 
 
     <!-- Screen through which to export data -->
@@ -24,6 +26,10 @@
         <item quantity="one">%1$d file</item>
         <item quantity="other">%1$d files</item>
     </plurals>
+    <string name="export_info_encryptedTitle">Export will be encrypted</string>
+    <string name="export_info_encryptedText">The data of the export can only be accessed with a password.</string>
+    <string name="export_info_decryptedTitle">Export will not be encrypted</string>
+    <string name="export_info_decryptedText">Everyone can access the data of the export.</string>
     <string name="export_dialog_accounts_title">Select accounts</string>
     <string name="export_dialog_files_title">Select files</string>
     <string name="export_title_location">Location for export</string>

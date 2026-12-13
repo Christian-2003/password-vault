@@ -57,6 +57,7 @@ internal fun ExportScreen(
         if (progress == null || (progress.state == ProgressState.None || progress.state == ProgressState.Finished || progress.state == ProgressState.Failed)) {
             ExportConfigurationView(
                 descriptor = viewModel.exportServiceDescriptor,
+                isHelpCardVisible = viewModel.isHelpCardVisible,
                 directoryUri = viewModel.directoryUri,
                 fileName = viewModel.fileName,
                 selectedAccountsCount = viewModel.selectedAccountIds.size,
@@ -67,6 +68,9 @@ internal fun ExportScreen(
                 fileNameError = viewModel.fileNameError,
                 passwordError = viewModel.passwordError,
                 repeatPasswordError = viewModel.repeatPasswordError,
+                onDismissHelpCard = {
+                    viewModel.dismissHelpCard()
+                },
                 onDirectoryUriChange = {
                     viewModel.directoryUri = it
                 },

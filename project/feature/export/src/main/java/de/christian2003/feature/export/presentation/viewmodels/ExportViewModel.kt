@@ -17,6 +17,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.christian2003.core.common.application.services.DateTimeFormatterService
 import de.christian2003.core.common.application.services.FileNameValidatorService
+import de.christian2003.core.ui.model.HelpCard
 import de.christian2003.core.ui.model.InputError
 import de.christian2003.data.accounts.application.usecases.GetAccountIconUseCase
 import de.christian2003.data.accounts.application.usecases.GetAllAccountDescriptorsUseCase
@@ -51,6 +52,12 @@ internal class ExportViewModel @Inject constructor(
     private val dateTimeFormatterService: DateTimeFormatterService,
     private val fileNameValidatorService: FileNameValidatorService
 ): AndroidViewModel(application) {
+
+    /**
+     * Whether the help card is visible.
+     */
+    var isHelpCardVisible: Boolean by mutableStateOf(HelpCard.ExportData.getVisible(application))
+        private set
 
     var accounts: List<AccountDescriptor> by mutableStateOf(emptyList())
         private set
@@ -151,6 +158,15 @@ internal class ExportViewModel @Inject constructor(
 
     fun dismissSelectFilesDialog(selectedFiles: Set<String>? = null) {
         dialog = ExportScreenDialog.None
+    }
+
+
+    /**
+     * Dismisses the help card.
+     */
+    fun dismissHelpCard() {
+        HelpCard.ExportData.setVisible(application, false)
+        isHelpCardVisible = false
     }
 
 
