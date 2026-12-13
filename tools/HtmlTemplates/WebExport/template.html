@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+
+<html>
+	<head>
+		<title>Password Vault Export</title>
+		<meta charset="utf-8"/>
+		<script>
+			/**
+			 * Invoked once the page was loaded by the browser. This is used for initialization.
+			 */
+			document.addEventListener('DOMContentLoaded', () => {
+				//Setup header:
+				const domHeaderTitle = document.getElementById('header-title')
+				domHeaderTitle.innerText = resources.exportTitle
+				
+				//Setup footer:
+				const domSpanFooterCreatedWith = document.getElementById('footer-created-with')
+				domSpanFooterCreatedWith.innerText = resources.createdWith
+				
+				const domSpanFooterPasswordVaultLink = document.getElementById('footer-created-with-link')
+				domSpanFooterPasswordVaultLink.innerText = resources.passwordVaultName
+				
+				const domSpanFooterDocumetnInfo = document.getElementById('footer-document-info')
+				domSpanFooterDocumetnInfo.innerText = resources.documentInformation
+
+				//Setup document information dialog:
+				const domInfoDialogTitle = document.getElementById('info-dialog-title')
+				domInfoDialogTitle.innerText = resources.informationDialogTitle
+
+				const domInfoDialogEncryptionTitle = document.getElementById('info-dialog-error-title')
+				domInfoDialogEncryptionTitle.innerText = resources.informationDialogEncryptionTitle
+
+				const domInfoDialogEncryptionText = document.getElementById('info-dialog-error-text')
+				domInfoDialogEncryptionText.innerText = resources.informationDialogEncryptionText
+
+				const domInfoDialogMetadataTitle = document.getElementById('info-dialog-metadata-title')
+				domInfoDialogMetadataTitle.innerText = resources.informationDialogMetadata
+
+				const domInfoDialogMetadataCreatedLabel = document.getElementById('info-dialog-metadata-created-at')
+				domInfoDialogMetadataCreatedLabel.innerText = resources.informationDialogMetadataCreatedLabel
+
+				const domInfoDialogMetadataCreatedContent = document.getElementById('info-dialog-metadata-created-at-content')
+				domInfoDialogMetadataCreatedContent.innerText = resources.informationDialogMetadataCreatedContent
+
+				const domInfoDialogMetadataDeviceLabel = document.getElementById('info-dialog-metadata-device')
+				domInfoDialogMetadataDeviceLabel.innerText = resources.informationDialogMetadataDeviceLabel
+
+				const domInfoDialogMetadataDeviceContent = document.getElementById('info-dialog-metadata-device-content')
+				domInfoDialogMetadataDeviceContent.innerText = resources.informationDialogMetadataDeviceContent
+
+				const domInfoDialogMetadataVersionLabel = document.getElementById('info-dialog-metadata-version')
+				domInfoDialogMetadataVersionLabel.innerText = resources.informationDialogMetadataVersionLabel
+
+				const domInfoDialogMetadataVersionContent = document.getElementById('info-dialog-metadata-version-content')
+				domInfoDialogMetadataVersionContent.innerText = resources.informationDialogMetadataVersionContent
+
+				//Setup accounts list:
+				const domList = document.getElementById('list')
+				const domListItemWithIconTemplate = document.getElementById('list-item-with-icon')
+				const domListItemWithoutIconTemplate = document.getElementById('list-item-without-icon')
+
+				accounts.forEach((account) => {
+					const domListItem = account.icon !== null ? domListItemWithIconTemplate.content.cloneNode(true) : domListItemWithoutIconTemplate.content.cloneNode(true)
+					const domListItemIcon = domListItem.querySelector('.list-item-icon')
+					const domListItemName = domListItem.querySelector('.item-name')
+					const domListItemDescription = domListItem.querySelector('.item-description')
+					const domListItemAbbr = domListItem.querySelector('.list-item-abbr')
+
+					if (account.icon !== null) {
+						domListItemIcon.src = account.icon
+					}
+					else {
+						domListItemAbbr.innerText = account.name.substring(0, 1).toUpperCase()
+					}
+					domListItemName.innerText = account.name
+					domListItemDescription.innerText = account.description
+
+					domList.appendChild(domListItem)
+				})
+			})
+
+
+			/**
+			 * Event handler to copy the content of a detail into the clipboard.
+			 * 
+			 * @param domElemement	DOM element from which this event was invoked.
+			 */
+			function onCopyToClipboard(domElement) {
+				const domSuffixDiv = domElement.parentElement
+				const domContentItemDiv = domSuffixDiv.parentElement
+				const domContentElement = domContentItemDiv.querySelector('.content-content')
+				const contentText = domContentElement.textContent
+
+				if (contentText !== null && contentText !== '') {
+					navigator.clipboard.writeText(contentText)
+					onShowSnackbar(resources.textCopiedSuccessfully)
+				}
+			}
+
+
+			/**
+			 * Event handler to show / hide obfuscated account details. Based on the current state of the detail, it's
+			 * obfuscated state is toggled.
+			 * 
+			 * @param domElement	DOM element from which this event was invoked.
+			 */
+			function onToggleVisibility(domElement) {
+				const obfuscatedClassName = 'obfuscated'
+				const hideClassName = 'hide'
+
+				const domSuffixDiv = domElement.parentElement
+				const domContentItemDiv = domSuffixDiv.parentElement
+				const domContentSpanNormal = domContentItemDiv.querySelector(`.content-content:not(.${obfuscatedClassName})`)
+				const domContentSpanObfuscated = domContentItemDiv.querySelector(`.content-content.${obfuscatedClassName}`)
+
+				const isObfuscated = !domContentSpanObfuscated.classList.contains(hideClassName)
+
+				if (isObfuscated) {
+					domContentSpanNormal.classList.remove(hideClassName)
+					domContentSpanObfuscated.classList.add(hideClassName)
+				}
+				else {
+					domContentSpanObfuscated.classList.remove(hideClassName)
+					domContentSpanNormal.classList.add(hideClassName)
+				}
+			}
+
+
+			/**
+			 * Event handler to show / hide the document information dialog. Based on the current state of the dialog, it's
+			 * either shown or hidden.
+			 */
+			function onShowDocumentInformation() {
+				const domDialog = document.getElementById('content-information-dialog')
+				const isVisible = domDialog.classList.contains('show')
+				if (isVisible) {
+					domDialog.classList.remove('show')
+				}
+				else {
+					domDialog.classList.add('show')
+				}
+			}
+
+
+			/**
+			 * Event handler to show a snackbar.
+			 * 
+			 * @param text	Text to show in the snackbar.
+			 */
+			function onShowSnackbar(text) {
+				var domText = document.getElementById('snackbar-text')
+				domText.innerText = text
+				var domSnackbar = document.getElementById('snackbar-container')
+				domSnackbar.classList.add('show')
+				setTimeout(() => {
+					domSnackbar.classList.remove('show')
+				}, 3000)
+			}
+
+
+			/**
+			 * Event handler to select an account from the list and show its details in the content area.
+			 * 
+			 * @param element	DOM element from which this event was invoked.
+			 */
+			function onAccountClick(element) {
+				const accountListItems = document.querySelectorAll('.list-item')
+				accountListItems.forEach((item) => {
+					item.classList.remove('selected')
+				})
+				element.classList.add('selected')
+
+				const domContent = document.getElementById('content')
+				domContent.innerHTML = ''
+
+				const accountIndex = Array.from(element.parentElement.children).indexOf(element)
+				const account = accounts[accountIndex]
+
+				if (account != null) {
+					const domItemObfuscatedTemplate = document.getElementById('content-item-obfuscated')
+					const domItemNormalTemplate = document.getElementById('content-item-normal')
+
+					const domContentTagsTemplate = document.getElementById('content-tags-template')
+					const domContentTagTemplate = document.getElementById('content-tag-template')
+					
+					if (account.tags.length > 0) {
+						const domContentTagsItem = domContentTagsTemplate.content.cloneNode(true)
+						const domContentTags = domContentTagsItem.getElementById('content-tags')
+
+						account.tags.forEach((tag) => {
+							const domContentTag = domContentTagTemplate.content.cloneNode(true)
+
+							const domContentTagLabel = domContentTag.querySelector('.content-tag')
+							domContentTagLabel.innerText = tag
+
+							domContentTags.appendChild(domContentTag)
+						})
+
+						domContent.appendChild(domContentTagsItem)
+					}
+
+					account.details.forEach((detail) => {
+						const domContentItem = detail.isObfuscated ? domItemObfuscatedTemplate.content.cloneNode(true) : domItemNormalTemplate.content.cloneNode(true)
+						const domContentLabel = domContentItem.querySelector('.content-label')
+						const domContentContent = domContentItem.querySelector('.actual-content')
+
+						domContentLabel.innerText = detail.name
+						domContentContent.innerText = detail.content
+
+						domContent.appendChild(domContentItem)
+					})
+				}
+			}
+		</script>
+		<style>
+			:root {
+				--font-body-large: 20px;
+				--font-body-medium: 16px;
+				--font-body-small: 14px;
+				--font-title-large: 28px;
+				--font-title-medium: 24px;
+				--font-title-small: 22px;
+
+				--color-primary: #006A66;
+				--color-surface: #F4FBF9;
+				--color-surface-variant: #DAE5E3;
+				--color-surface-container: #E9EFEE;
+				--color-on-surface: #161D1C;
+				--color-on-surface-variant: #3F4948;
+				--color-secondary-container: #CCE8E5;
+				--color-on-secondary-container: #324B49;
+				--color-outline: #6F7978;
+				--color-success:#2E7D32;
+				--color-error-container: #FFDAD6;
+				--color-on-error-container: #93000A;
+				--color-inverse-surface: #2B3231;
+				--color-inverse-on-surface: #ECF2F0;
+				--color-inverse-success: #81C784;
+
+				--margin-horizontal: 28px;
+				--padding-horizontal: 20px;
+				--padding-vertical: 12px;
+
+				--corner-large: 12px;
+				--corner-medium: 8px;
+				--corner-small: 4px;
+			}
+
+			@media (prefers-color-scheme: dark) {
+				:root {
+					--color-primary: #80D5D0;
+					--color-surface: #0E1514;
+					--color-surface-variant: #3F4948;
+					--color-surface-container: #1A2120;
+					--color-on-surface: #DDE4E2;
+					--color-on-surface-variant: #BEC9C7;
+					--color-secondary-container: #324B49;
+					--color-on-secondary-container: #CCE8E5;
+					--color-outline: #889391;
+					--color-success:#81C784;
+					--color-error-container: #93000A;
+					--color-on-error-container: #FFDAD6;
+					--color-inverse-surface: #ECF2F0;
+					--color-inverse-on-surface: #161D1C;
+					--color-inverse-success: #2E7D32;
+				}
+			}
+
+			body {
+				padding: 0px;
+				margin: 0px;
+				font-family: Arial, Helvetica, sans-serif;
+				background-color: var(--color-surface);
+				display: grid;
+				grid-template-rows: 0px auto minmax(0, 1fr) auto;
+				height: 100vh;
+			}
+
+			html {
+				padding: 0px;
+				margin: 0px;
+				height: 100vh;
+				overflow: hidden;
+			}
+
+			a {
+				color: var(--color-primary);
+			}
+
+			header {
+				border-bottom: 1px solid var(--color-outline);
+			}
+			header h1 {
+				margin: 0px;
+				padding: 0px;
+				color: var(--color-primary);
+			}
+			.header-centered {
+				padding: var(--padding-vertical) 0px;
+				margin: 0px var(--margin-horizontal);
+				display: flex;
+				flex-direction: row;
+				flex-wrap: wrap;
+				align-items: center;
+			}
+
+			footer {
+				width: 100%;
+			}
+			.footer-centered {
+				padding: var(--padding-vertical) 0px;
+				margin: 0px var(--margin-horizontal);
+				display: flex;
+				flex-direction: row;
+				flex-wrap: wrap;
+				align-items: center;
+			}
+			.footer-label {
+				color: var(--color-on-surface-variant);
+			}
+			.document-information {
+				padding: calc(var(--padding-vertical) / 2) calc(var(--padding-horizontal) / 2);
+				border-radius: var(--corner-small);
+				transition: background-color 250ms;
+				margin-left: auto;
+			}
+			.document-information:hover {
+				cursor: pointer;
+				background-color: var(--color-surface-container);
+			}
+
+			main {
+				display: grid;
+				grid-template-columns: 30% auto;
+				min-height: 0;
+				margin: 0px var(--margin-horizontal);
+			}
+
+			.list {
+				display: flex;
+				flex-direction: column;
+				height: 100%;
+				overflow-y: scroll;
+				scrollbar-width: none;
+				-ms-overflow-style: none;
+			}
+			.list-item {
+				display: grid;
+				grid-template-columns: auto 1fr;
+				background-color: var(--color-surface-variant);
+				padding: var(--padding-vertical) var(--padding-horizontal);
+				border-radius: var(--corner-small);
+				margin: calc(var(--corner-small) / 2) 0px;
+				transition: border-radius 200ms, background-color 200ms;
+			}
+			.list-item-icon {
+				width: 48px;
+				height: 48px;
+				background-color: var(--color-surface);
+				border-radius: var(--corner-large);
+				margin-right: var(--padding-horizontal);
+				object-fit: cover;
+			}
+			.list-item-icon span {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				width: 100%;
+				height: 100%;
+				font-size: var(--font-title-large);
+				font-weight: bold;
+				color: var(--color-on-surface);
+			}
+			.list-item-content {
+				display: flex;
+				flex-direction: column;
+			}
+			.list-item.selected {
+				background-color: var(--color-secondary-container);
+				color: var(--color-on-secondary-container);
+			}
+			.list-item:first-child {
+				border-top-left-radius: var(--corner-large);
+				border-top-right-radius: var(--corner-large);
+				margin-top: var(--padding-vertical);
+			}
+			.list-item:last-child {
+				border-bottom-left-radius: var(--corner-large);
+				border-bottom-right-radius: var(--corner-large);
+				margin-bottom: var(--padding-vertical);
+			}
+			.list-item:hover {
+				cursor: pointer;
+				border-radius: var(--corner-medium);
+				background-color: var(--color-surface-container);
+			}
+			.item-name {
+				font-weight: bold;
+				font-size: var(--font-body-large);
+				color: var(--color-on-surface);
+				display: -webkit-box;
+				-webkit-box-orient: vertical;
+				box-orient: vertical;
+				line-clamp: 1;
+				-webkit-line-clamp: 1;
+				text-overflow: ellipsis;
+				-webkit-text-overflow: ellipsis;
+				overflow: hidden;
+			}
+			.item-description {
+				font-size: var(--font-body-medium);
+				color: var(--color-on-surface-variant);
+				display: -webkit-box;
+				-webkit-box-orient: vertical;
+				box-orient: vertical;
+				line-clamp: 2;
+				-webkit-line-clamp: 2;
+				text-overflow: ellipsis;
+				-webkit-text-overflow: ellipsis;
+				overflow: hidden;
+			}
+
+			.content {
+				overflow-y: scroll;
+				scrollbar-width: none;
+				-ms-overflow-style: none;
+				padding: var(--padding-vertical) var(--padding-horizontal);
+				background-color: var(--color-surface-variant);
+				border-radius: var(--corner-large);
+				margin: var(--padding-vertical) 0px var(--padding-vertical) var(--padding-horizontal);
+			}
+			.content-tags {
+				display: flex;
+				flex-direction: row;
+				flex-wrap: wrap;
+				gap: 0px var(--padding-horizontal);
+			}
+			.content-tag {
+				border-radius: var(--corner-small);
+				border: 2px solid var(--color-outline);
+				font-size: var(--font-body-medium);
+				padding: calc(var(--padding-vertical) / 2) calc(var(--padding-horizontal) / 2);
+				margin-bottom: var(--padding-vertical);
+				font-size: var(--font-body-medium);
+				color: var(--color-on-surface-variant);
+			}
+			.content-item {
+				position: relative;
+				padding: 0px 0px var(--padding-vertical) 0px;
+			}
+			.content-text {
+				width: 100%;
+				display: flex;
+				flex-direction: column;
+			}
+			.content-label {
+				font-size: var(--font-body-medium);
+				color: var(--color-on-surface-variant);
+			}
+			.content-content {
+				font-size: var(--font-body-large);
+				font-family: 'Courier New', Courier, monospace;
+				color: var(--color-on-surface);
+			}
+			.content-content.hide {
+				visibility: collapse;
+				height: 0px;
+			}
+			.content-suffix {
+				display: flex;
+				flex-direction: row;
+				visibility: collapse;
+				align-items: center;
+				opacity: 0.0;
+				transition: opacity 250ms;
+				z-index: 1;
+				position: absolute;
+				top: 50%;
+				left: 100%;
+				height: 100%;
+				transform: translateX(-100%) translateY(-50%);
+				padding: 0px 0px var(--padding-vertical) var(--padding-horizontal);
+				background: linear-gradient(to right, transparent 0%, var(--color-surface-variant) 20%);
+			}
+			.content-item:hover .content-suffix {
+				visibility: visible;
+				opacity: 1.0;
+			}
+
+			.icon-button {
+				width: 48px;
+				height: 48px;
+				border-radius: 50%;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				transition: background-color 250ms;
+				color: var(--color-on-surface-variant);
+			}
+			.icon-button:hover {
+				cursor: pointer;
+				background-color: rgba(255, 255, 255, 0.4);
+			}
+
+			.icon {
+				width: 24px;
+				height: 24px;
+			}
+
+
+			#snackbar-container {
+				visibility: hidden;
+				min-width: 250px;
+				margin-left: -125px;
+				background-color: var(--color-inverse-surface);
+				border-radius: var(--corner-small);
+				padding: var(--padding-vertical) var(--padding-horizontal);
+				position: fixed;
+				z-index: 1000;
+				left: 50%;
+				bottom: 30px;
+				display: flex;
+				flex-direction: row;
+				align-items: center;
+				justify-content: start;
+			}
+			#snackbar-container.show {
+				visibility: visible;
+				animation: fadein 500ms, fadeout 500ms 2500ms;
+				-webkit-animation: fadein 500ms, fadeout 500ms 2500ms;
+			}
+			#snackbar-text {
+				color: var(--color-inverse-on-surface);
+			}
+			#snackbar-icon {
+				margin-right: var(--padding-horizontal);
+				color: var(--color-inverse-success);
+			}
+
+
+			.dialog {
+				visibility: hidden;
+				min-width: 400px;
+				background-color: var(--color-surface-container);
+				position: absolute;
+				z-index: 500;
+				left: 100%;
+				top: 0;
+				height: 100%;
+				transform: translateX(-100%);
+			}
+			.dialog.show {
+				visibility: visible;
+			}
+
+			
+			@keyframes fadein {
+				from { bottom: 0px; opacity: 0; }
+				to { bottom: 30px; opacity: 1; }
+			}
+			@keyframes fadeout {
+				from { bottom: 30px; opacity: 1; }
+				to { bottom: 0px; opacity: 0; }
+			}
+			@-webkit-keyframes fadein {
+				from { bottom: 0px; opacity: 0; }
+				to { bottom: 30px; opacity: 1; }
+			}
+			@-webkit-keyframes fadeout {
+				from { bottom: 30px; opacity: 1; }
+				to { bottom: 0px; opacity: 0; }
+			}
+		</style>
+	</head>
+	<body>
+		<!-- SVG definitions used in this document -->
+		<svg>
+			<defs xmlns="http://www.w3.org/2000/svg" style="display: none;">
+				<symbol id="svg-copy" height="24px" viewBox="0 -960 960 960" width="24px">
+					<path fill="currentColor" d="M360-240q-33 0-56.5-23.5T280-320v-480q0-33 23.5-56.5T360-880h360q33 0 56.5 23.5T800-800v480q0 33-23.5 56.5T720-240H360Zm0-80h360v-480H360v480ZM200-80q-33 0-56.5-23.5T120-160v-520q0-17 11.5-28.5T160-720q17 0 28.5 11.5T200-680v520h400q17 0 28.5 11.5T640-120q0 17-11.5 28.5T600-80H200Zm160-240v-480 480Z"/>
+				</symbol>
+				<symbol id="svg-show" height="24px" viewBox="0 -960 960 960" width="24px">
+					<path fill="currentColor" d="M480-320q75 0 127.5-52.5T660-500q0-75-52.5-127.5T480-680q-75 0-127.5 52.5T300-500q0 75 52.5 127.5T480-320Zm0-72q-45 0-76.5-31.5T372-500q0-45 31.5-76.5T480-608q45 0 76.5 31.5T588-500q0 45-31.5 76.5T480-392Zm0 192q-134 0-244.5-72T61-462q-5-9-7.5-18.5T51-500q0-10 2.5-19.5T61-538q64-118 174.5-190T480-800q134 0 244.5 72T899-538q5 9 7.5 18.5T909-500q0 10-2.5 19.5T899-462q-64 118-174.5 190T480-200Z"/>
+				</symbol>
+				<symbol id="svg-hide" height="24px" viewBox="0 -960 960 960" width="24px">
+					<path fill="currentColor" d="M764-84 624-222q-35 11-71 16.5t-73 5.5q-134 0-245-72T61-462q-5-9-7.5-18.5T51-500q0-10 2.5-19.5T61-538q22-39 47-76t58-66l-83-84q-11-11-11-27.5T84-820q11-11 28-11t28 11l680 680q11 11 11.5 27.5T820-84q-11 11-28 11t-28-11ZM480-320q11 0 21-1t20-4L305-541q-3 10-4 20t-1 21q0 75 52.5 127.5T480-320Zm0-480q134 0 245.5 72.5T900-537q5 8 7.5 17.5T910-500q0 10-2 19.5t-7 17.5q-19 37-42.5 70T806-331q-14 14-33 13t-33-15l-80-80q-7-7-9-16.5t1-19.5q4-13 6-25t2-26q0-75-52.5-127.5T480-680q-14 0-26 2t-25 6q-10 3-20 1t-17-9l-33-33q-19-19-12.5-44t31.5-32q25-5 50.5-8t51.5-3Zm79 226q11 13 18.5 28.5T587-513q1 8-6 11t-13-3l-82-82q-6-6-2.5-13t11.5-7q19 2 35 10.5t29 22.5Z"/>
+				</symbol>
+				<symbol id="svg-success" height="24px" viewBox="0 -960 960 960" width="24px">
+					<path fill="currentColor" d="m424-408-86-86q-11-11-28-11t-28 11q-11 11-11 28t11 28l114 114q12 12 28 12t28-12l226-226q11-11 11-28t-11-28q-11-11-28-11t-28 11L424-408Zm56 328q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/>
+				</symbol>
+				<symbol id="svg-error" height="24px" viewBox="0 -960 960 960" width="24px">
+					<path fill="currentColor" d="M480-280q17 0 28.5-11.5T520-320q0-17-11.5-28.5T480-360q-17 0-28.5 11.5T440-320q0 17 11.5 28.5T480-280Zm0-160q17 0 28.5-11.5T520-480v-160q0-17-11.5-28.5T480-680q-17 0-28.5 11.5T440-640v160q0 17 11.5 28.5T480-440Zm0 360q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Z"/>
+				</symbol>
+				<symbol id="svg-close" height="24px" viewBox="0 -960 960 960" width="24px">
+					<path fill="currentColor" d="M480-424 284-228q-11 11-28 11t-28-11q-11-11-11-28t11-28l196-196-196-196q-11-11-11-28t11-28q11-11 28-11t28 11l196 196 196-196q11-11 28-11t28 11q11 11 11 28t-11 28L536-480l196 196q11 11 11 28t-11 28q-11 11-28 11t-28-11L480-424Z"/>
+				</symbol>
+			</defs>
+		</svg>
+
+
+		<!-- Templates -->
+		<template id="list-item-with-icon">
+			<div class="list-item" onclick="onAccountClick(this)">
+				<img class="list-item-icon"/>
+				<div class="list-item-content">
+					<span class="item-name"></span>
+					<span class="item-description"></span>
+				</div>
+			</div>
+		</template>
+
+		<template id="list-item-without-icon">
+			<div class="list-item" onclick="onAccountClick(this)">
+				<div class="list-item-icon">
+					<span class="list-item-abbr"></span>
+				</div>
+				<div class="list-item-content">
+					<span class="item-name"></span>
+					<span class="item-description"></span>
+				</div>
+			</div>
+		</template>
+
+		<template id="content-item-obfuscated">
+			<div class="content-item">
+				<div class="content-text">
+					<span class="content-label"></span>
+					<span class="content-content actual-content hide"></span>
+					<span class="content-content obfuscated">&bull;&bull;&bull;&bull;&bull;</span>
+				</div>
+				<div class="content-suffix">
+					<div class="icon-button" onclick="onToggleVisibility(this)"><svg class="icon"><use href="#svg-show"></use></svg></div>
+					<div class="icon-button" onclick="onCopyToClipboard(this)"><svg class="icon"><use href="#svg-copy"></use></svg></div>
+				</div>
+			</div>
+		</template>
+
+		<template id="content-item-normal">
+			<div class="content-item">
+				<div class="content-text">
+					<span class="content-label"></span>
+					<span class="content-content actual-content"></span>
+				</div>
+				<div class="content-suffix">
+					<div class="icon-button" onclick="onCopyToClipboard(this)"><svg class="icon"><use href="#svg-copy"></use></svg></div>
+				</div>
+			</div>
+		</template>
+
+		<template id="content-tags-template">
+			<div id="content-tags" class="content-tags"></div>
+		</template>
+
+		<template id="content-tag-template">
+			<label class="content-tag"></label>
+		</template>
+
+
+		<!-- Header -->
+		<header>
+			<div class="header-centered">
+				<h1 id="header-title"></h1>
+				<div classs="header-buttons">
+
+				</div>
+			</div>
+		</header>
+		
+
+		<!-- Main content -->
+		<main>
+			<div id="list" class="list"></div>
+			<div id="content" class="content"></div>
+		</main>
+
+
+		<!-- Footer -->
+		<footer>
+			<div class="footer-centered">
+				<span><span id="footer-created-with" class="footer-label"></span> <a href="https://passwordvault.christian2003.de" id="footer-created-with-link"></a></span>
+				<span id="footer-document-info" class="footer-label document-information" onclick="onShowDocumentInformation()"></span>
+			</div>
+		</footer>
+
+
+		<!-- Snackbar -->
+		<div id="snackbar-container">
+			<svg id="snackbar-icon" class="icon"><use href="#svg-success"></use></svg>
+			<span id="snackbar-text">My Snackbar Text</span>
+		</div>
+
+
+		<!-- Document information dialog -->
+		<div id="content-information-dialog" class="dialog">
+			<style>
+				#content-information-dialog {
+					border-top-left-radius: var(--corner-large);
+					border-bottom-left-radius: var(--corner-large);
+					padding: var(--padding-vertical) var(--padding-horizontal);
+				}
+				#content-information-dialog .error-container {
+					margin-top: var(--padding-vertical);
+					margin-bottom: calc(var(--padding-vertical) / 2);
+					background-color: var(--color-error-container);
+					color: var(--color-on-error-container);
+					padding: var(--padding-vertical) var(--padding-horizontal);
+					display: flex;
+					flex-direction: row;
+					flex-wrap: nowrap;
+					align-items: center;
+					border-radius: var(--corner-medium);
+				}
+				#content-information-dialog .container-prefix {
+					margin-right: var(--padding-horizontal);
+					flex-shrink: 0;
+				}
+				#content-information-dialog .container-content {
+					display: flex;
+					flex-direction: column;
+				}
+				#content-information-dialog .dialog-header {
+					width: 100%;
+					display: flex;
+					flex-direction: row;
+					flex-wrap: nowrap;
+					align-items: center;
+					justify-content: space-between;
+				}
+				#content-information-dialog h2 {
+					font-weight: bold;
+					font-size: var(--font-title-large);
+					margin: 0px;
+					padding: 0px;
+					color: var(--color-on-surface);
+				}
+				#content-information-dialog h3 {
+					font-weight: bold;
+					font-size: var(--font-title-medium);
+					margin: 0px;
+					margin-top: calc(var(--padding-vertical) * 2);
+					margin-bottom: var(--padding-vertical);
+					padding: 0px;
+					color: var(--color-on-surface);
+				}
+				#content-information-dialog h4 {
+					font-weight: bold;
+					font-size: var(--font-title-small);
+					margin: 0px;
+					padding: 0px;
+					color: var(--color-on-surface);
+				}
+				#content-information-dialog p {
+					font-size: var(--font-body-large);
+					margin: 0px;
+					padding: 0px;
+				}
+				#content-information-dialog p:not(.error-container p) {
+					margin-bottom: var(--padding-vertical);
+				}
+
+				#content-information-dialog .metadata {
+					display: grid;
+					grid-template-columns: auto auto;
+					grid-column-gap: var(--padding-horizontal);
+					align-items: center;
+				}
+
+				#content-information-dialog .metadata-label {
+					color: var(--color-on-surface-variant);
+				}
+
+				#content-information-dialog .metadata-content {
+					color: var(--color-on-surface);
+				}
+				
+			</style>
+			<div class="dialog-header">
+				<h2 id="info-dialog-title"></h2>
+				<div class="icon-button" onclick="onShowDocumentInformation()"><svg class="icon"><use href="#svg-close"></use></svg></div>
+			</div>
+			<div class="error-container">
+				<svg class="icon container-prefix"><use href="#svg-error"></use></svg>
+				<div class="container-content">
+					<h4 id="info-dialog-error-title"></h4>
+					<p id="info-dialog-error-text"></p>
+				</div>
+			</div>
+			<h3 id="info-dialog-metadata-title"></h3>
+			<div class="metadata">
+				<p id="info-dialog-metadata-created-at" class="metadata-label"></p><p id="info-dialog-metadata-created-at-content" class="metadata-content"></p>
+				<p id="info-dialog-metadata-device" class="metadata-label"></p><p id="info-dialog-metadata-device-content" class="metadata-content"></p>
+				<p id="info-dialog-metadata-version" class="metadata-label"></p><p id="info-dialog-metadata-version-content" class="metadata-content"></p>
+			</div>
+		</div>
+	</body>
+</html>
