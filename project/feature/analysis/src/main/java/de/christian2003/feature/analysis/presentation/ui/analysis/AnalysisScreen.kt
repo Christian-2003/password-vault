@@ -208,9 +208,6 @@ internal fun AnalysisScreen(
                 onQueryAccountIcon = { accountDescriptor ->
                     viewModel.queryAccountIcon(accountDescriptor)
                 },
-                onGeneratePositiveColor = { negativeColor, darkTheme ->
-                    viewModel.generatePositiveColor(negativeColor, darkTheme)
-                },
                 onNavigateToAccount = onNavigateToAccount,
                 onDismissHelpCard = {
                     viewModel.dismissWeakPasswordsHelpCard()

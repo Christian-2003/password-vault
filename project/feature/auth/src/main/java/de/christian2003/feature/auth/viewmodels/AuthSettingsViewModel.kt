@@ -4,7 +4,6 @@ import android.app.Application
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -16,7 +15,6 @@ import de.christian2003.core.security.application.usecases.AreBiometricsConfigur
 import de.christian2003.core.security.application.usecases.DisableBiometricsUseCase
 import de.christian2003.core.security.application.usecases.GetAuthMetadataUseCase
 import de.christian2003.core.security.domain.entities.AuthMetadata
-import de.christian2003.core.ui.model.ColorGenerator
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -34,7 +32,6 @@ import javax.inject.Inject
  * @param areBiometricsConfiguredUseCase    Use case to get whether biometrics are configured.
  * @param areBiometricsAvailableUseCase     Use case to get whether biometrics are available.
  * @param getAuthMetadataUseCase            Use case to get metadata for the auth data.
- * @param colorGenerator                    Color generator.
  * @param disableBiometricsUseCase          Use case to disable biometrics.
  * @param dateTimeFormatterService          Service for format dates and times.
  */
@@ -44,7 +41,6 @@ internal class AuthSettingsViewModel @Inject constructor(
     areBiometricsConfiguredUseCase: AreBiometricsConfiguredUseCase,
     areBiometricsAvailableUseCase: AreBiometricsAvailableUseCase,
     getAuthMetadataUseCase: GetAuthMetadataUseCase,
-    private val colorGenerator: ColorGenerator,
     private val disableBiometricsUseCase: DisableBiometricsUseCase,
     private val dateTimeFormatterService: DateTimeFormatterService
 ): AndroidViewModel(application) {
@@ -103,30 +99,6 @@ internal class AuthSettingsViewModel @Inject constructor(
                 }
             }
         }
-    }
-
-
-    /**
-     * Generates a positive color from the provided negative color.
-     *
-     * @param negative  Negative color.
-     * @param darkTheme Whether the system is in dark theme.
-     * @return          Generated neutral color.
-     */
-    fun generatePositiveColorFromNegativeColor(negative: Color, darkTheme: Boolean): Color {
-        return colorGenerator.generatePositiveColorFromNegativeColor(negative, darkTheme)
-    }
-
-
-    /**
-     * Generates a neutral color from the provided seed color.
-     *
-     * @param seed      Seed color.
-     * @param darkTheme Whether the system is in dark theme.
-     * @return          Generated neutral color.
-     */
-    fun generateNeutralColorFromSeedColor(seed: Color, darkTheme: Boolean): Color {
-        return colorGenerator.generateNeutralColorFromSeed(seed, darkTheme)
     }
 
 

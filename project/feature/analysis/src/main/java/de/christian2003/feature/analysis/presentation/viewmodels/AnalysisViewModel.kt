@@ -5,12 +5,10 @@ import android.graphics.drawable.Drawable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import de.christian2003.core.ui.model.ColorGenerator
 import de.christian2003.core.ui.model.HelpCard
 import de.christian2003.data.accounts.application.usecases.GetAccountDescriptorByIdUseCase
 import de.christian2003.data.accounts.application.usecases.GetAccountIconUseCase
@@ -31,7 +29,6 @@ import kotlin.uuid.Uuid
  * @param analyzePasswordsUseCase           Use case to analyze the password security.
  * @param getAccountDescriptorByIdUseCase   Use case to get account descriptors by their ID.
  * @param getAccountIconUseCase             Use case to query account icons.
- * @param colorGenerator                    Color generator.
  */
 @HiltViewModel
 internal class AnalysisViewModel @Inject constructor(
@@ -39,7 +36,6 @@ internal class AnalysisViewModel @Inject constructor(
     private val analyzePasswordsUseCase: AnalyzePasswordsUseCase,
     private val getAccountDescriptorByIdUseCase: GetAccountDescriptorByIdUseCase,
     private val getAccountIconUseCase: GetAccountIconUseCase,
-    private val colorGenerator: ColorGenerator
 ): AndroidViewModel(application) {
 
     /**
@@ -107,18 +103,6 @@ internal class AnalysisViewModel @Inject constructor(
      */
     suspend fun queryAccountIcon(accountDescriptor: AccountDescriptor): Drawable? {
         return getAccountIconUseCase.getAccountIcon(accountDescriptor)
-    }
-
-
-    /**
-     * Generates a positive color.
-     *
-     * @param negativeColor Negative color to use as seed.
-     * @param darkTheme     Whether the app is in dark mode.
-     * @return              Positive color.
-     */
-    fun generatePositiveColor(negativeColor: Color, darkTheme: Boolean): Color {
-        return colorGenerator.generatePositiveColorFromNegativeColor(negativeColor, darkTheme)
     }
 
 

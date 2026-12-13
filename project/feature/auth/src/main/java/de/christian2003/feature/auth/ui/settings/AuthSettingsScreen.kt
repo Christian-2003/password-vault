@@ -45,6 +45,7 @@ import de.christian2003.core.ui.composables.Shape
 import de.christian2003.core.ui.composables.Tooltip
 import de.christian2003.core.ui.composables.dialog.SimpleDialog
 import de.christian2003.core.ui.theme.RobotoMono
+import de.christian2003.core.ui.theme.customColors
 import de.christian2003.core.ui.theme.isDarkTheme
 import java.time.LocalDateTime
 
@@ -100,12 +101,6 @@ internal fun AuthSettingsScreen(
             MasterPasswordSection(
                 editedAt = authMetadata?.masterPasswordEditedAt,
                 onEditMasterPassword = onNavigateToPassword,
-                onGeneratePositiveColor = { negative, darkTheme ->
-                    viewModel.generatePositiveColorFromNegativeColor(negative, darkTheme)
-                },
-                onGenerateNeutralColor = { seed, darkTheme ->
-                    viewModel.generateNeutralColorFromSeedColor(seed, darkTheme)
-                },
                 onFormatTime = {
                     viewModel.formatTime(it)
                 },
@@ -116,12 +111,6 @@ internal fun AuthSettingsScreen(
             RecoveryCodesSection(
                 editedAt = authMetadata?.recoveryCodesEditedAt,
                 onGenerateNewRecoveryCodes = onNavigateToRecoveryCodes,
-                onGeneratePositiveColor = { negative, darkTheme ->
-                    viewModel.generatePositiveColorFromNegativeColor(negative, darkTheme)
-                },
-                onGenerateNeutralColor = { seed, darkTheme ->
-                    viewModel.generateNeutralColorFromSeedColor(seed, darkTheme)
-                },
                 onFormatTime = {
                     viewModel.formatTime(it)
                 },
@@ -143,12 +132,6 @@ internal fun AuthSettingsScreen(
                 },
                 areBiometricsAvailable = viewModel.areBiometricsAvailable,
                 areBiometricsConfigured = areBiometricsConfigured,
-                onGeneratePositiveColor = { negative, darkTheme ->
-                    viewModel.generatePositiveColorFromNegativeColor(negative, darkTheme)
-                },
-                onGenerateNeutralColor = { seed, darkTheme ->
-                    viewModel.generateNeutralColorFromSeedColor(seed, darkTheme)
-                },
                 onFormatTime = {
                     viewModel.formatTime(it)
                 },
@@ -275,8 +258,6 @@ private fun RecommendedActionCard(
  *
  * @param editedAt                      Time at which biometrics have been edited.
  * @param onEditMasterPassword          Callback invoked to edit the master password.
- * @param onGeneratePositiveColor       Callback invoked to generate a positive color.
- * @param onGenerateNeutralColor        Callback invoked to generate a neutral color.
  * @param onFormatTime                  Callback invoked to format a time.
  * @param modifier                      Modifier.
  */
@@ -284,8 +265,6 @@ private fun RecommendedActionCard(
 private fun MasterPasswordSection(
     editedAt: LocalDateTime?,
     onEditMasterPassword: () -> Unit,
-    onGeneratePositiveColor: (Color, Boolean) -> Color,
-    onGenerateNeutralColor: (Color, Boolean) -> Color,
     onFormatTime: (LocalDateTime) -> String,
     modifier: Modifier = Modifier
 ) {
@@ -304,9 +283,7 @@ private fun MasterPasswordSection(
             painter = painterResource(de.christian2003.core.ui.R.drawable.ic_password),
             isAvailable = true,
             isActive = true,
-            activeLabelTooltip = stringResource(R.string.authSettings_masterPassword_activeLabelTooltip),
-            onGeneratePositiveColor = onGeneratePositiveColor,
-            onGenerateNeutralColor = onGenerateNeutralColor
+            activeLabelTooltip = stringResource(R.string.authSettings_masterPassword_activeLabelTooltip)
         )
         SectionInnerContainer {
             Text(
@@ -348,8 +325,6 @@ private fun MasterPasswordSection(
  *
  * @param editedAt                      Time at which biometrics have been edited.
  * @param onGenerateNewRecoveryCodes    Callback invoked to generate new codes.
- * @param onGeneratePositiveColor       Callback invoked to generate a positive color.
- * @param onGenerateNeutralColor        Callback invoked to generate a neutral color.
  * @param onFormatTime                  Callback invoked to format a time.
  * @param modifier                      Modifier.
  */
@@ -357,8 +332,6 @@ private fun MasterPasswordSection(
 private fun RecoveryCodesSection(
     editedAt: LocalDateTime?,
     onGenerateNewRecoveryCodes: () -> Unit,
-    onGeneratePositiveColor: (Color, Boolean) -> Color,
-    onGenerateNeutralColor: (Color, Boolean) -> Color,
     onFormatTime: (LocalDateTime) -> String,
     modifier: Modifier = Modifier
 ) {
@@ -377,9 +350,7 @@ private fun RecoveryCodesSection(
             painter = painterResource(R.drawable.ic_recovery),
             isAvailable = true,
             isActive = true,
-            activeLabelTooltip = stringResource(R.string.authSettings_recoveryCodes_activeLabelTooltip),
-            onGeneratePositiveColor = onGeneratePositiveColor,
-            onGenerateNeutralColor = onGenerateNeutralColor
+            activeLabelTooltip = stringResource(R.string.authSettings_recoveryCodes_activeLabelTooltip)
         )
         SectionInnerContainer {
             Text(
@@ -431,8 +402,6 @@ private fun RecoveryCodesSection(
  * @param areBiometricsConfigured   Whether biometrics are configured.
  * @param editedAt                  Time at which biometrics have been edited.
  * @param onToggleBiometrics        Callback invoked to toggle biometrics.
- * @param onGeneratePositiveColor   Callback invoked to generate a positive color.
- * @param onGenerateNeutralColor    Callback invoked to generate a neutral color.
  * @param onFormatTime              Callback invoked to format a time.
  * @param modifier                  Modifier.
  */
@@ -442,8 +411,6 @@ private fun BiometricsSection(
     areBiometricsConfigured: Boolean,
     editedAt: LocalDateTime?,
     onToggleBiometrics: () -> Unit,
-    onGeneratePositiveColor: (Color, Boolean) -> Color,
-    onGenerateNeutralColor: (Color, Boolean) -> Color,
     onFormatTime: (LocalDateTime) -> String,
     modifier: Modifier = Modifier
 ) {
@@ -466,9 +433,7 @@ private fun BiometricsSection(
                 !areBiometricsAvailable -> stringResource(R.string.authSettings_biometrics_unavailableLabelTooltip)
                 areBiometricsConfigured -> stringResource(R.string.authSettings_biometrics_activeLabelTooltip)
                 else -> stringResource(R.string.authSettings_biometrics_inactiveLabelTooltip)
-            },
-            onGeneratePositiveColor = onGeneratePositiveColor,
-            onGenerateNeutralColor = onGenerateNeutralColor
+            }
         )
         if (areBiometricsConfigured) {
             SectionInnerContainer {
@@ -586,8 +551,6 @@ private fun SectionInnerContainer(
  * @param isAvailable               Whether the auth method is available.
  * @param isActive                  Whether the auth method is active.
  * @param activeLabelTooltip        Tooltip displayed for the active / inactive / unavailable label
- * @param onGeneratePositiveColor   Callback invoked to generate a positive color.
- * @param onGenerateNeutralColor    Callback invoked to generate a neutral color.
  * @param modifier                  Modifier.
  */
 @Composable
@@ -597,8 +560,6 @@ private fun SectionHeader(
     isAvailable: Boolean,
     isActive: Boolean,
     activeLabelTooltip: String,
-    onGeneratePositiveColor: (Color, Boolean) -> Color,
-    onGenerateNeutralColor: (Color, Boolean) -> Color,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -624,9 +585,7 @@ private fun SectionHeader(
             ActiveIndicator(
                 isAvailable = isAvailable,
                 isActive = isActive,
-                tooltipText = activeLabelTooltip,
-                onGeneratePositiveColor = onGeneratePositiveColor,
-                onGenerateNeutralColor = onGenerateNeutralColor
+                tooltipText = activeLabelTooltip
             )
         }
     }
@@ -639,20 +598,16 @@ private fun SectionHeader(
  * @param isAvailable               Whether the authentication method is available.
  * @param isActive                  Whether the authentication method is active.
  * @param tooltipText               Text for the label tooltip.
- * @param onGeneratePositiveColor   Callback invoked to generate a positive color.
- * @param onGenerateNeutralColor    Callback invoked to generate a neutral color.
  */
 @Composable
 private fun ActiveIndicator(
     isAvailable: Boolean,
     isActive: Boolean,
-    tooltipText: String,
-    onGeneratePositiveColor: (Color, Boolean) -> Color,
-    onGenerateNeutralColor: (Color, Boolean) -> Color
+    tooltipText: String
 ) {
     val foregroundColor: Color = when {
-        isActive && isAvailable -> onGeneratePositiveColor(MaterialTheme.colorScheme.error, MaterialTheme.isDarkTheme())
-        !isAvailable -> onGenerateNeutralColor(MaterialTheme.colorScheme.primary, MaterialTheme.isDarkTheme())
+        isActive && isAvailable -> MaterialTheme.customColors.successColors.success
+        !isAvailable -> MaterialTheme.customColors.neutralColors.neutral
         else -> MaterialTheme.colorScheme.error
     }
 

@@ -36,6 +36,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import de.christian2003.core.ui.theme.customColors
 import de.christian2003.feature.auth.models.states.FinishScreenState
 import de.christian2003.feature.auth.R
 import de.christian2003.feature.auth.viewmodels.FinishViewModel
@@ -111,10 +112,7 @@ internal fun FinishScreen(
             else {
                 FinishedSavingContent(
                     state = viewModel.state,
-                    onContinue = onFinish,
-                    onGeneratePositiveColor = { negative, darkTheme ->
-                        viewModel.generatePositiveColorFromNegativeColor(negative, darkTheme)
-                    }
+                    onContinue = onFinish
                 )
             }
         }
@@ -159,17 +157,14 @@ private fun SavingContent(
 /**
  * Content for the screen that is displayed once all data is saved successfully.
  *
- * @param state                     State for the screen.
- * @param onContinue                Callback invoked to continue to the next screen.
- * @param onGeneratePositiveColor   Callback invoked to generate a positive color from a specified
- *                                  negative color.
- * @param modifier                  Modifier.
+ * @param state         State for the screen.
+ * @param onContinue    Callback invoked to continue to the next screen.
+ * @param modifier      Modifier.
  */
 @Composable
 private fun FinishedSavingContent(
     state: FinishScreenState,
     onContinue: () -> Unit,
-    onGeneratePositiveColor: (Color, Boolean) -> Color,
     modifier: Modifier = Modifier
 ) {
     var atEnd by remember { mutableStateOf(false) }
@@ -188,7 +183,7 @@ private fun FinishedSavingContent(
         Icon(
             painter = painter,
             contentDescription = "",
-            tint = onGeneratePositiveColor(MaterialTheme.colorScheme.error, MaterialTheme.isDarkTheme()),
+            tint = MaterialTheme.customColors.successColors.success,
             modifier = Modifier
                 .padding(bottom = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical))
                 .size(dimensionResource(de.christian2003.core.ui.R.dimen.image_xxxl))

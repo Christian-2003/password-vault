@@ -56,6 +56,7 @@ import de.christian2003.core.ui.composables.HelpCard
 import de.christian2003.core.ui.composables.ListItemContainer
 import de.christian2003.core.ui.composables.NavigationBarProtection
 import de.christian2003.core.ui.composables.Shape
+import de.christian2003.core.ui.theme.customColors
 import de.christian2003.core.ui.theme.isDarkTheme
 import de.christian2003.data.accounts.domain.entities.AccountDescriptor
 import de.christian2003.feature.analysis.R
@@ -78,7 +79,6 @@ import kotlin.uuid.Uuid
  * @param helpMessage               Message for the help card.
  * @param onQueryAccountDescriptor  Callback to query an account descriptor.
  * @param onQueryAccountIcon        Callback to query an account icon.
- * @param onGeneratePositiveColor   Callback to generate a positive color.
  * @param onNavigateToAccount       Callback to navigate to an account.
  * @param onDismissHelpCard         Callback to dismiss the help card.
  * @param onDismiss                 Callback to dismiss the sheet.
@@ -92,7 +92,6 @@ internal fun PasswordResultsSheet(
     helpMessage: String,
     onQueryAccountDescriptor: suspend (Uuid) -> AccountDescriptor?,
     onQueryAccountIcon: suspend (AccountDescriptor) -> Drawable?,
-    onGeneratePositiveColor: (Color, Boolean) -> Color,
     onNavigateToAccount: (Uuid) -> Unit,
     onDismissHelpCard: () -> Unit,
     onDismiss: () -> Unit
@@ -170,7 +169,6 @@ internal fun PasswordResultsSheet(
                                 isLast = index == passwordResults.size - 1,
                                 onQueryAccountDescriptor = onQueryAccountDescriptor,
                                 onQueryAccountIcon = onQueryAccountIcon,
-                                onGeneratePositiveColor = onGeneratePositiveColor,
                                 onNavigateToAccount = onNavigateToAccount
                             )
                         }
@@ -195,7 +193,6 @@ internal fun PasswordResultsSheet(
  * @param isLast                    Whether this is the last item in the list.
  * @param onQueryAccountDescriptor  Callback to query an account descriptor.
  * @param onQueryAccountIcon        Callback to query an account icon.
- * @param onGeneratePositiveColor   Callback to generate a positive color.
  * @param onNavigateToAccount       Callback to navigate to an account.
  */
 @Composable
@@ -205,7 +202,6 @@ private fun PasswordResultListRow(
     isLast: Boolean,
     onQueryAccountDescriptor: suspend (Uuid) -> AccountDescriptor?,
     onQueryAccountIcon: suspend (AccountDescriptor) -> Drawable?,
-    onGeneratePositiveColor: (Color, Boolean) -> Color,
     onNavigateToAccount: (Uuid) -> Unit
 ) {
     val accountDescriptor: AccountDescriptor? by produceState(null) {
@@ -303,7 +299,6 @@ private fun PasswordResultListRow(
                     onFixIssuesClick = {
                         onNavigateToAccount(passwordResult.accountId)
                     },
-                    onGeneratePositiveColor = onGeneratePositiveColor
                 )
             }
         }
@@ -316,13 +311,11 @@ private fun PasswordResultListRow(
  *
  * @param weaknesses                List of weaknesses (i.e. security criteria) to display.
  * @param onFixIssuesClick          Callback invoked once the user clicks "Fix issues".
- * @param onGeneratePositiveColor   Callback to generate a positive color.
  */
 @Composable
 private fun PasswordResultWeaknesses(
     weaknesses: List<SecurityCriteria>,
-    onFixIssuesClick: () -> Unit,
-    onGeneratePositiveColor: (Color, Boolean) -> Color
+    onFixIssuesClick: () -> Unit
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -331,14 +324,12 @@ private fun PasswordResultWeaknesses(
         if (weaknesses.isEmpty()) {
             PasswordResultWeaknessesSecurityCriteria(
                 securityCriteria = null,
-                onGeneratePositiveColor = onGeneratePositiveColor
             )
         }
         else {
             weaknesses.forEach { weakness ->
                 PasswordResultWeaknessesSecurityCriteria(
                     securityCriteria = weakness,
-                    onGeneratePositiveColor = onGeneratePositiveColor
                 )
             }
             TextButton(
@@ -355,15 +346,13 @@ private fun PasswordResultWeaknesses(
  * Displays a single security criteria for a password.
  *
  * @param securityCriteria          Security criteria to display.
- * @param onGeneratePositiveColor   Callback to generate a positive color.
  */
 @Composable
 private fun PasswordResultWeaknessesSecurityCriteria(
     securityCriteria: SecurityCriteria?,
-    onGeneratePositiveColor: (Color, Boolean) -> Color
 ) {
     val tintColor: Color = if (securityCriteria == null) {
-        onGeneratePositiveColor(MaterialTheme.colorScheme.error, MaterialTheme.isDarkTheme())
+        MaterialTheme.customColors.successColors.success
     } else {
         MaterialTheme.colorScheme.error
     }

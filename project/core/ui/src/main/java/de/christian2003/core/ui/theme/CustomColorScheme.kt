@@ -13,8 +13,16 @@ data class SuccessColorScheme(
     val onSuccessContainer: Color
 )
 
+data class NeutralColorScheme(
+    val neutral: Color,
+    val onNeutral: Color,
+    val neutralContainer: Color,
+    val onNeutralContainer: Color
+)
+
 data class CustomColorScheme(
     val successColors: SuccessColorScheme,
+    val neutralColors: NeutralColorScheme,
     val chartColors: List<Color>
 )
 
@@ -26,6 +34,12 @@ val customLightScheme = CustomColorScheme(
         onSuccess = onSuccessLight,
         successContainer = successContainerLight,
         onSuccessContainer = onSuccessContainerLight
+    ),
+    neutralColors = NeutralColorScheme(
+        neutral = neutralLight,
+        onNeutral = onNeutralLight,
+        neutralContainer = neutralContainerLight,
+        onNeutralContainer = onNeutralContainerLight
     ),
     chartColors = listOf(
         chartColor1Light,
@@ -46,6 +60,12 @@ val customDarkScheme = CustomColorScheme(
         successContainer = successContainerDark,
         onSuccessContainer = onSuccessContainerDark
     ),
+    neutralColors = NeutralColorScheme(
+        neutral = neutralDark,
+        onNeutral = onNeutralDark,
+        neutralContainer = neutralContainerDark,
+        onNeutralContainer = onNeutralContainerDark
+    ),
     chartColors = listOf(
         chartColor1Dark,
         chartColor2Dark,
@@ -64,6 +84,12 @@ val customMediumContrastLightScheme = CustomColorScheme(
         onSuccess = onSuccessLightMediumContrast,
         successContainer = successContainerLightMediumContrast,
         onSuccessContainer = onSuccessContainerLightMediumContrast
+    ),
+    neutralColors = NeutralColorScheme(
+        neutral = neutralLightMediumContrast,
+        onNeutral = onNeutralLightMediumContrast,
+        neutralContainer = neutralContainerLightMediumContrast,
+        onNeutralContainer = onNeutralContainerLightMediumContrast
     ),
     chartColors = listOf(
         chartColor1LightMediumContrast,
@@ -84,6 +110,12 @@ val customMediumContrastDarkScheme = CustomColorScheme(
         successContainer = successContainerDarkMediumContrast,
         onSuccessContainer = onSuccessContainerDarkMediumContrast
     ),
+    neutralColors = NeutralColorScheme(
+        neutral = neutralDarkMediumContrast,
+        onNeutral = onNeutralDarkMediumContrast,
+        neutralContainer = neutralContainerDarkMediumContrast,
+        onNeutralContainer = onNeutralContainerDarkMediumContrast
+    ),
     chartColors = listOf(
         chartColor1DarkMediumContrast,
         chartColor2DarkMediumContrast,
@@ -103,6 +135,12 @@ val customHighContrastLightScheme = CustomColorScheme(
         successContainer = successContainerLightHighContrast,
         onSuccessContainer = onSuccessContainerLightHighContrast
     ),
+    neutralColors = NeutralColorScheme(
+        neutral = neutralLightHighContrast,
+        onNeutral = onNeutralLightHighContrast,
+        neutralContainer = neutralContainerLightHighContrast,
+        onNeutralContainer = onNeutralContainerLightHighContrast
+    ),
     chartColors = listOf(
         chartColor1LightHighContrast,
         chartColor2LightHighContrast,
@@ -121,6 +159,12 @@ val customHighContrastDarkScheme = CustomColorScheme(
         onSuccess = onSuccessDarkHighContrast,
         successContainer = successContainerDarkHighContrast,
         onSuccessContainer = onSuccessContainerDarkHighContrast
+    ),
+    neutralColors = NeutralColorScheme(
+        neutral = neutralDarkHighContrast,
+        onNeutral = onNeutralDarkHighContrast,
+        neutralContainer = neutralContainerDarkHighContrast,
+        onNeutralContainer = onNeutralContainerDarkHighContrast
     ),
     chartColors = listOf(
         chartColor1DarkHighContrast,
@@ -142,6 +186,12 @@ val LocalCustomColors = staticCompositionLocalOf {
             onSuccess = Color.Unspecified,
             successContainer = Color.Unspecified,
             onSuccessContainer = Color.Unspecified
+        ),
+        neutralColors = NeutralColorScheme(
+            neutral = Color.Unspecified,
+            onNeutral = Color.Unspecified,
+            neutralContainer = Color.Unspecified,
+            onNeutralContainer = Color.Unspecified
         ),
         chartColors = listOf()
     )

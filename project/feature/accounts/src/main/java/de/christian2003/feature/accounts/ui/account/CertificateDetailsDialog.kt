@@ -26,6 +26,7 @@ import androidx.compose.ui.window.Dialog
 import de.christian2003.feature.accounts.R
 import de.christian2003.core.ui.composables.Headline
 import de.christian2003.core.ui.composables.HeadlineIndentation
+import de.christian2003.core.ui.theme.customColors
 import de.christian2003.core.ui.theme.isDarkTheme
 import java.security.cert.X509Certificate
 import java.time.LocalDate
@@ -39,21 +40,18 @@ import kotlin.collections.contains
  *
  * @param certificate               X.509 certificate whose details to display.
  * @param onFormatDate              Callback invoked to format a date.
- * @param onGeneratePositiveColor   Callback invoked to generate a positive color.
  * @param onDismiss                 Callback invoked to dismiss the dialog.
  */
 @Composable
 internal fun CertificateDetailsDialog(
     certificate: X509Certificate,
     onFormatDate: (LocalDate) -> String,
-    onGeneratePositiveColor: (Color, Boolean) -> Color,
     onDismiss: () -> Unit
 ) {
     val subjectDn: Map<String, List<String>> = remember { parseDn(certificate.subjectX500Principal.name) }
     val issuerDn: Map<String, List<String>> = remember { parseDn(certificate.issuerX500Principal.name) }
     val notBefore: LocalDate = remember { certificate.notBefore.toInstant().atZone(ZoneId.systemDefault()).toLocalDate() }
     val notAfter: LocalDate = remember { certificate.notAfter.toInstant().atZone(ZoneId.systemDefault()).toLocalDate() }
-    val positiveColor: Color = onGeneratePositiveColor(MaterialTheme.colorScheme.error, MaterialTheme.isDarkTheme())
 
     Dialog(
         onDismissRequest = onDismiss
@@ -121,12 +119,12 @@ internal fun CertificateDetailsDialog(
                         Icon(
                             painter = painterResource(de.christian2003.core.ui.R.drawable.ic_check_filled),
                             contentDescription = "",
-                            tint = positiveColor,
+                            tint = MaterialTheme.customColors.successColors.success,
                             modifier = Modifier.padding(end = dimensionResource(de.christian2003.core.ui.R.dimen.padding_horizontal))
                         )
                         Text(
                             text = stringResource(R.string.certDetails_fingerprintMatch),
-                            color = positiveColor,
+                            color = MaterialTheme.customColors.successColors.success,
                             style = MaterialTheme.typography.bodyLarge
                         )
                     }

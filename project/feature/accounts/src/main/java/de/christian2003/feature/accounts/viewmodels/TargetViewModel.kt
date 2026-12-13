@@ -9,14 +9,12 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import de.christian2003.core.common.application.services.DateTimeFormatterService
 import de.christian2003.core.common.application.usecases.GetFaviconUseCase
-import de.christian2003.core.ui.model.ColorGenerator
 import de.christian2003.core.ui.model.HelpCard
 import de.christian2003.data.accounts.application.usecases.GetAllPackagesUseCase
 import de.christian2003.data.accounts.application.usecases.GetLocalizedPackageNameUseCase
@@ -47,7 +45,6 @@ import kotlin.uuid.Uuid
  * @param getFaviconUseCase                     Use case to get the favicon for a domain.
  * @param packageFingerprintService             Service to generate the fingerprint for a package.
  * @param dateTimeFormatterService              Service to format dates and times.
- * @param colorGenerator                        Color generator.
  */
 @HiltViewModel
 internal class TargetViewModel @Inject constructor(
@@ -60,7 +57,6 @@ internal class TargetViewModel @Inject constructor(
     private val getFaviconUseCase: GetFaviconUseCase,
     private val packageFingerprintService: PackageFingerprintService,
     private val dateTimeFormatterService: DateTimeFormatterService,
-    private val colorGenerator: ColorGenerator
 ): AndroidViewModel(application) {
 
     /**
@@ -208,11 +204,6 @@ internal class TargetViewModel @Inject constructor(
 
             this@TargetViewModel.allInstalledPackages = sortedPackages
         }
-    }
-
-
-    fun generatePositiveColor(negativeColor: Color, darkTheme: Boolean): Color {
-        return colorGenerator.generatePositiveColorFromNegativeColor(negativeColor, darkTheme)
     }
 
 

@@ -65,6 +65,7 @@ import de.christian2003.core.ui.composables.dialog.ConfirmDeleteDialog
 import de.christian2003.core.ui.composables.dialog.ConfirmDiscardDialog
 import de.christian2003.core.ui.composables.dialog.DialogWithHeroSection
 import de.christian2003.core.ui.composables.dialog.EditValueDialog
+import de.christian2003.core.ui.theme.customColors
 import de.christian2003.core.ui.theme.isDarkTheme
 import de.christian2003.feature.accounts.viewmodels.TargetViewModel
 import de.christian2003.data.accounts.domain.entities.Target
@@ -212,9 +213,6 @@ internal fun TargetSheet(
                         viewModel.selectedTargets.add(target.id)
                     }
                 },
-                onGeneratePositiveColor = { negativeColor, darkTheme ->
-                    viewModel.generatePositiveColor(negativeColor, darkTheme)
-                },
                 modifier = Modifier
                     .fillMaxSize()
                     .background(MaterialTheme.colorScheme.surface)
@@ -247,9 +245,6 @@ internal fun TargetSheet(
                     certificate = certificateToDisplay,
                     onFormatDate = { date ->
                         viewModel.formatDate(date)
-                    },
-                    onGeneratePositiveColor = { negativeColor, darkTheme ->
-                        viewModel.generatePositiveColor(negativeColor, darkTheme)
                     },
                     onDismiss = {
                         viewModel.dismissCertificateDetailsDialog()
@@ -400,7 +395,6 @@ internal fun TargetSheet(
  * @param onQueryFavicon                Callback to query the favicon for a domain.
  * @param onStartMultiselect            Callback invoked to start multiselect with the provided target.
  * @param onToggleSelection             Callback invoked to toggle whether this target is selected.
- * @param onGeneratePositiveColor       Callback invoked to generate a positive color.
  * @param modifier                      Modifier.
  */
 @Composable
@@ -421,7 +415,6 @@ private fun TargetsList(
     onQueryFavicon: suspend (domain: String) -> Drawable?,
     onStartMultiselect: (Target) -> Unit,
     onToggleSelection: (Target) -> Unit,
-    onGeneratePositiveColor: (Color, Boolean) -> Color,
     modifier: Modifier = Modifier
 ) {
     if (targets.isEmpty()) {
@@ -482,8 +475,7 @@ private fun TargetsList(
                         onQueryIsTargetValid = onQueryIsTargetValid,
                         onQueryIsSelected = onQueryIsSelected,
                         onStartMultiselect = onStartMultiselect,
-                        onToggleSelection = onToggleSelection,
-                        onGeneratePositiveColor = onGeneratePositiveColor
+                        onToggleSelection = onToggleSelection
                     )
                 }
                 else {
@@ -526,7 +518,6 @@ private fun TargetsList(
  * @param onQueryIsSelected             Callback invoked to query whether the target is selected.
  * @param onStartMultiselect            Callback invoked to start multiselect with the provided target.
  * @param onToggleSelection             Callback invoked to toggle whether this target is selected.
- * @param onGeneratePositiveColor       Callback invoked to generate a positive color.
  */
 @Composable
 private fun TargetsListRowPackage(
@@ -543,13 +534,11 @@ private fun TargetsListRowPackage(
     onQueryIsTargetValid: (Target) -> Boolean,
     onQueryIsSelected: (Target) -> Boolean,
     onStartMultiselect: (Target) -> Unit,
-    onToggleSelection: (Target) -> Unit,
-    onGeneratePositiveColor: (Color, Boolean) -> Color
+    onToggleSelection: (Target) -> Unit
 ) {
     val localizedPackageName: String = onQueryLocalizedPackageName(target.name) ?: ""
     val isValid: Boolean = onQueryIsTargetValid(target)
     val packageIcon: Drawable? = onQueryPackageIcon(target.name)
-    val positiveColor: Color = onGeneratePositiveColor(MaterialTheme.colorScheme.error, MaterialTheme.isDarkTheme())
     val isSelected: Boolean = onQueryIsSelected(target)
 
     ListItemContainer(
@@ -652,7 +641,7 @@ private fun TargetsListRowPackage(
                         tint = if (!isValid) {
                             MaterialTheme.colorScheme.error
                         } else {
-                            positiveColor
+                            MaterialTheme.customColors.successColors.success
                         },
                         modifier = Modifier
                             .padding(end = dimensionResource(de.christian2003.core.ui.R.dimen.padding_horizontal) / 2)
@@ -667,7 +656,7 @@ private fun TargetsListRowPackage(
                         color = if (!isValid) {
                             MaterialTheme.colorScheme.error
                         } else {
-                            positiveColor
+                            MaterialTheme.customColors.successColors.success
                         },
                         style = MaterialTheme.typography.bodyMedium
                     )
