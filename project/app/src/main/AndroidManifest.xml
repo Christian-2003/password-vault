@@ -23,13 +23,13 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.PasswordVault">
+        android:theme="@style/Theme.PasswordVault.SplashScreen">
 
         <!-- Main activity for the entire application -->
         <activity
             android:name=".presentation.ui.MainActivity"
             android:exported="true"
-            android:theme="@style/Theme.PasswordVault"
+            android:theme="@style/Theme.PasswordVault.SplashScreen"
             android:windowSoftInputMode="adjustNothing">
 
             <intent-filter>

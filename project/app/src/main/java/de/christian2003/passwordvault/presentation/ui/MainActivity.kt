@@ -18,8 +18,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.rememberNavController
@@ -49,7 +52,11 @@ import de.christian2003.passwordvault.navigation.mainFlow
 import de.christian2003.passwordvault.navigation.settingsFlow
 import de.christian2003.passwordvault.presentation.viewmodels.ActivityViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.MainViewModel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.toDuration
 
 
 //Require FragmentActivity instead of ComponentActivity in order to host a biometric prompt
@@ -70,6 +77,17 @@ internal class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+
+        //Splash screen:
+        val splashScreen: SplashScreen = installSplashScreen()
+        var keepSplashScreen = true
+        splashScreen.setKeepOnScreenCondition { keepSplashScreen }
+        lifecycleScope.launch {
+            delay(1000.toLong().milliseconds)
+            keepSplashScreen = false
+        }
+
+
         //Configure edge to edge:
         enableEdgeToEdge(
             navigationBarStyle = if (isNightMode()) {
@@ -83,6 +101,7 @@ internal class MainActivity : FragmentActivity() {
                 )
             }
         )
+
 
         //App content:
         setContent {

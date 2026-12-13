@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<animated-vector
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/launcher_foreground">
+
+    <target
+        android:name="mainPath"
+        android:animation="@animator/splash_color" />
+
+    <target
+        android:name="mainGroup"
+        android:animation="@animator/splash_position" />
+
+    <target
+        android:name="mainGroup"
+        android:animation="@animator/splash_scale" />
+
+    <target
+        android:name="shadowPath"
+        android:animation="@animator/splash_shadow_alpha" />
+
+</animated-vector>

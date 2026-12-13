@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<resources>
+
+    <!-- Splash screen duration -->
+    <integer name="splash_duration">1000</integer>
+
+</resources>

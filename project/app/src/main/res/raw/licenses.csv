@@ -16,13 +16,14 @@ Compose Tooling,androidx.compose.ui:ui-tooling,license_apache20
 Compose UI Preview Tooling,androidx.compose.ui:ui-tooling-preview,license_apache20
 Compose Material3 Components,androidx.compose.material3:material3,license_apache20
 Room Kotlin Extensions,androidx.room:room-ktx,license_apache20
-Room Compiler,landroidx.room:room-compiler,license_apache20
+Room Compiler,androidx.room:room-compiler,license_apache20
 Room Runtime,androidx.room:room-runtime,license_apache20
 Navigation Runtime Kotlin Extensions,androidx.navigation:navigation-runtime-ktx,license_apache20
 Compose Navigation,androidx.navigation:navigation-compose,license_apache20
 AppCompat,androidx.appcompat:appcompat,license_apache20
 WorkManager Kotlin Extensions,androidx.work:work-runtime-ktx,license_apache20
 DocumentFile,androidx.documentfile:documentfile,license_apache20
+SplashScreen,androidx.core:core-splashscreen,license_apache20
 Kotlinx Serialization JSON,org.jetbrains.kotlinx:kotlinx-serialization-json,license_apache20
 Kotlinx Serialization CBOR,org.jetbrains.kotlinx:kotlinx-serialization-cbor,license_apache20
 Kotlinx Coroutines Android,org.jetbrains.kotlinx:kotlinx-coroutines-android,license_apache20
