@@ -132,6 +132,7 @@ class DevSettingsViewModel @Inject constructor(
             val policy: LogRetentionPolicy = logRetentionPolicy.copy(
                 maxFileSizeBytes = diagnosticsMaxFileSizeOptions[option].toLong() * 1024 * 1024
             )
+            this@DevSettingsViewModel.logRetentionPolicy = policy
             updateLogRetentionPolicyUseCase.updateRetentionPolicy(policy)
             diagnosticsMaxFileSizeSelectedOption = option
         }
@@ -142,6 +143,7 @@ class DevSettingsViewModel @Inject constructor(
             val policy: LogRetentionPolicy = logRetentionPolicy.copy(
                 maxDirSizeBytes = diagnosticsMaxDirSizeOptions[option].toLong() * 1024 * 1024
             )
+            this@DevSettingsViewModel.logRetentionPolicy = policy
             updateLogRetentionPolicyUseCase.updateRetentionPolicy(policy)
             diagnosticsMaxDirSizeSelectedOption = option
         }
@@ -152,6 +154,7 @@ class DevSettingsViewModel @Inject constructor(
             val policy: LogRetentionPolicy = logRetentionPolicy.copy(
                 retentionMillis = diagnosticsRetentionDaysOptions[option].toLong() * 1000 * 60 * 60 * 24
             )
+            this@DevSettingsViewModel.logRetentionPolicy = policy
             updateLogRetentionPolicyUseCase.updateRetentionPolicy(policy)
             diagnosticsRetentionDaysSelectedOption = option
         }
@@ -162,6 +165,7 @@ class DevSettingsViewModel @Inject constructor(
             val policy: LogRetentionPolicy = logRetentionPolicy.copy(
                 durationBetweenCleanupsMillis = diagnosticsCleanupDurationHoursOptions[option].toLong() * 1000 * 60 * 60
             )
+            this@DevSettingsViewModel.logRetentionPolicy = policy
             updateLogRetentionPolicyUseCase.updateRetentionPolicy(policy)
             diagnosticsCleanupDurationHoursSelectedOption = option
         }
