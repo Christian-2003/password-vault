@@ -2,6 +2,7 @@ package de.christian2003.feature.export.presentation.viewmodels
 
 import android.app.Application
 import android.content.Context
+import android.content.SharedPreferences
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import androidx.compose.runtime.State
@@ -9,14 +10,19 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.core.content.edit
+import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.application.services.DateTimeFormatterService
 import de.christian2003.core.common.application.services.FileNameValidatorService
+import de.christian2003.core.common.domain.services.Logger
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.ui.model.HelpCard
 import de.christian2003.core.ui.model.InputError
 import de.christian2003.data.accounts.application.usecases.GetAccountIconUseCase
@@ -41,17 +47,30 @@ import de.christian2003.feature.export.presentation.model.dialogs.ExportScreenDi
 
 
 @HiltViewModel
+@GenerateLogger
 internal class ExportViewModel @Inject constructor(
     application: Application,
     savedStateHandle: SavedStateHandle,
     discoverExportServicesUseCase: DiscoverExportServicesUseCase,
     getAllAccountDescriptorsUseCase: GetAllAccountDescriptorsUseCase,
+    observeExportProgressUseCase: ObserveServiceProgressUseCase,
     private val launchExportUseCase: LaunchExportUseCase,
-    private val observeExportProgressUseCase: ObserveServiceProgressUseCase,
     private val getAccountIconUseCase: GetAccountIconUseCase,
-    private val dateTimeFormatterService: DateTimeFormatterService,
-    private val fileNameValidatorService: FileNameValidatorService
+    dateTimeFormatterService: DateTimeFormatterService,
+    private val fileNameValidatorService: FileNameValidatorService,
+    loggerFactory: LoggerFactory
 ): AndroidViewModel(application) {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(ExportViewModel_LogMetadata.TAG)
+
+    /**
+     * Shared preferences.
+     */
+    private val preferences: SharedPreferences = application.getSharedPreferences("settings", Context.MODE_PRIVATE)
+
 
     /**
      * Whether the help card is visible.
@@ -65,6 +84,7 @@ internal class ExportViewModel @Inject constructor(
     val exportServiceDescriptor: ExportDescriptor
 
     var directoryUri: Uri? by mutableStateOf(null)
+        private set
 
     var fileName: String by mutableStateOf("")
 
@@ -100,6 +120,17 @@ internal class ExportViewModel @Inject constructor(
 
 
     init {
+        //Last exported URI:
+        val uriAsString: String? = preferences.getString("export_uri", null)
+        if (uriAsString != null) {
+            try {
+                directoryUri = uriAsString.toUri()
+            }
+            catch (e: Exception) {
+                logger.warning("Cannot parse URI '$uriAsString' from last export: ${e.message ?: "Unknown exception"}")
+            }
+        }
+
         //Export descriptor:
         val exportServiceId: String? = savedStateHandle["exportServiceId"]
         val exportServices: Set<ExportDescriptor> = discoverExportServicesUseCase.discoverExportServices()
@@ -167,6 +198,16 @@ internal class ExportViewModel @Inject constructor(
     fun dismissHelpCard() {
         HelpCard.ExportData.setVisible(application, false)
         isHelpCardVisible = false
+    }
+
+
+    fun updateDirectoryUri(directoryUri: Uri?) {
+        if (directoryUri != null) {
+            this@ExportViewModel.directoryUri = directoryUri
+            preferences.edit {
+                putString("export_uri", directoryUri.toString())
+            }
+        }
     }
 
 

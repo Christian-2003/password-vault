@@ -72,7 +72,7 @@ internal fun ExportScreen(
                     viewModel.dismissHelpCard()
                 },
                 onDirectoryUriChange = {
-                    viewModel.directoryUri = it
+                    viewModel.updateDirectoryUri(it)
                 },
                 onFileNameChange = {
                     viewModel.fileName = it
