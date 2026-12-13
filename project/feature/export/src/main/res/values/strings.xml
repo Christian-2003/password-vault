@@ -58,7 +58,21 @@
     <!-- Strings related to the export / import services -->
     <string name="export_v3_title">Password Vault Backup</string>
     <string name="export_v3_subtitle">Exports backups in the format of Password Vault</string>
-    <string name="export_v3_helpText">Select accounts and files you want to export.</string>
+    <string name="export_v3_helpText">Select accounts you want to include in the backup.</string>
+    <string name="export_html_title">HTML Export</string>
+    <string name="export_html_subtitle">Exports accounts into readable HTML file.</string>
+    <string name="export_html_helpText">Select accounts you want to export to HTML.</string>
+    <string name="export_html_res_textCopiedSuccessfully">Text copied successfully</string>
+    <string name="export_html_res_createdWith">Created with</string>
+    <string name="export_html_res_passwordVaultName">Password Vault</string>
+    <string name="export_html_res_exportTitle">Password Vault Export</string>
+    <string name="export_html_res_docInfo">Document Information</string>
+    <string name="export_html_res_docInfoEncryptionTitle">Encryption</string>
+    <string name="export_html_res_docInfoEncryptionText">The contents of this file are not encrypted!</string>
+    <string name="export_html_res_docInfoMeta">Metadata</string>
+    <string name="export_html_res_docInfoMetaCreated">Created at</string>
+    <string name="export_html_res_docInfoMetaDevice">Created on device</string>
+    <string name="export_html_res_docInfoMetaVersion">Password Vault Version</string>
     <string name="import_v3_title">Password Vault Backup</string>
     <string name="import_v3_subtitle">Imports backups from the format of Password Vault</string>
 

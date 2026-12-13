@@ -9,6 +9,7 @@ import de.christian2003.feature.export.domain.services.ServiceLauncherService
 import de.christian2003.feature.export.domain.services.ExportService
 import de.christian2003.feature.export.domain.services.ImportService
 import de.christian2003.feature.export.infrastructure.backup.BackupService
+import de.christian2003.feature.export.infrastructure.html.HtmlExportService
 import de.christian2003.feature.export.infrastructure.work.WorkerServiceLauncherService
 
 
@@ -22,6 +23,12 @@ internal abstract class ExportBindingsSingletonModule {
     @IntoSet
     abstract fun bindBackupExportService(
         impl: BackupService
+    ): ExportService
+
+    @Binds
+    @IntoSet
+    abstract fun bindHtmlExportService(
+        impl: HtmlExportService
     ): ExportService
 
     @Binds
