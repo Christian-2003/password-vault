@@ -602,7 +602,7 @@ internal class AccountViewModel @Inject constructor(
             //Account edited:
             val nameChanged: Boolean = account.descriptor.name != name
             val descriptionChanged: Boolean = account.descriptor.description != description
-            val tagsChanged: Boolean = account.tags != selectedTags.map { tag -> tagMapper.toDomain(tag) }
+            val tagsChanged: Boolean = !areTagsIdentical(account.tags, selectedTags)
             val detailsChanged: Boolean = !areDetailListsIdentical(account.details, details)
             val targetsChanged: Boolean = account.targets != targets
 
@@ -643,6 +643,35 @@ internal class AccountViewModel @Inject constructor(
         }
         else {
             //Details added / removed:
+            return false
+        }
+    }
+
+
+    /**
+     * Tests whether the tags are identical.
+     *
+     * @param tags          Tags of the account.
+     * @param selectedTags  Tags currently selected in the UI.
+     * @return              Whether the tags are identical.
+     */
+    private fun areTagsIdentical(tags: List<Tag>, selectedTags: List<TagUiDto>): Boolean {
+        if (tags.size == selectedTags.size) {
+            tags.forEachIndexed { index, tag ->
+                val uiDto: TagUiDto? = selectedTags.firstOrNull { it.id == tag.id }
+
+                if (uiDto == null) {
+                    //Tag missing from selected tags:
+                    return false
+                }
+            }
+
+            //All are identical
+            return true
+        }
+        else {
+            //Tags added / removed:
+            logger.debug("Tags added / removed.")
             return false
         }
     }
