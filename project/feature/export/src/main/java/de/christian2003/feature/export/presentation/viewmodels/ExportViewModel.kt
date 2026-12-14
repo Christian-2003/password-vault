@@ -2,7 +2,9 @@ package de.christian2003.feature.export.presentation.viewmodels
 
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.content.UriPermission
 import android.graphics.drawable.Drawable
 import android.net.Uri
 import androidx.compose.runtime.State
@@ -124,7 +126,14 @@ internal class ExportViewModel @Inject constructor(
         val uriAsString: String? = preferences.getString("export_uri", null)
         if (uriAsString != null) {
             try {
-                directoryUri = uriAsString.toUri()
+                val uri: Uri = uriAsString.toUri()
+
+                val uriPermissions: List<UriPermission> = application.contentResolver.persistedUriPermissions
+                val permission: UriPermission? = uriPermissions.firstOrNull { it.uri == uri }
+
+                if (permission != null && permission.isWritePermission) {
+                    directoryUri = uri
+                }
             }
             catch (e: Exception) {
                 logger.warning("Cannot parse URI '$uriAsString' from last export: ${e.message ?: "Unknown exception"}")
@@ -201,9 +210,14 @@ internal class ExportViewModel @Inject constructor(
     }
 
 
-    fun updateDirectoryUri(directoryUri: Uri?) {
+    fun updateDirectoryUri(directoryUri: Uri?, flags: Int) {
         if (directoryUri != null) {
             this@ExportViewModel.directoryUri = directoryUri
+
+            //Remember URI for later exports:
+            val takeFlags: Int = flags and (Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            application.contentResolver.takePersistableUriPermission(directoryUri, takeFlags)
+
             preferences.edit {
                 putString("export_uri", directoryUri.toString())
             }
@@ -245,7 +259,7 @@ internal class ExportViewModel @Inject constructor(
         //Begin export
         val uri: Uri? = getFileUri(directoryUri!!, fileName)
         if (uri != null) {
-            val accountIds: Set<Uuid> = accounts.map { it.id }.toSet()
+            val accountIds: Set<Uuid> = selectedAccountIds
 
             val progress: Flow<ServiceProgress> = launchExportUseCase.launchExport(
                 id = exportServiceDescriptor.id,

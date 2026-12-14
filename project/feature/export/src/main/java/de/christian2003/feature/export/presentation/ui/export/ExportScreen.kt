@@ -71,8 +71,8 @@ internal fun ExportScreen(
                 onDismissHelpCard = {
                     viewModel.dismissHelpCard()
                 },
-                onDirectoryUriChange = {
-                    viewModel.updateDirectoryUri(it)
+                onDirectoryUriChange = { uri, flags ->
+                    viewModel.updateDirectoryUri(uri, flags)
                 },
                 onFileNameChange = {
                     viewModel.fileName = it

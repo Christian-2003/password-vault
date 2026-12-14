@@ -15,7 +15,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.services.ClipboardService
+import de.christian2003.core.common.domain.services.Logger
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.ui.model.HelpCard
 import de.christian2003.data.accounts.application.usecases.CreateAccountUseCase
 import de.christian2003.data.accounts.application.usecases.GetAccountByIdUseCase
@@ -58,14 +61,16 @@ import kotlin.uuid.toKotlinUuid
  *
  * @param application           Application.
  * @param savedStateHandle      Saved state handle.
- * @param getAccountByIdUseCase Use case to get an account by it's ID.
+ * @param getAccountByIdUseCase Use case to get an account by its ID.
  * @param getAllTagsUseCase     Use case to get a list of all tags.
  * @param createAccountUseCase  Use case to create a new account.
  * @param updateAccountUseCase  Use case to update an existing account.
  * @param getAccountIconUseCase Use case to get the icon for an account.
  * @param clipboardService      Service to copy content to the clipboard.
+ * @param loggerFactory         Factory to create a logger.
  */
 @HiltViewModel
+@GenerateLogger
 internal class AccountViewModel @Inject constructor(
     application: Application,
     savedStateHandle: SavedStateHandle,
@@ -74,8 +79,14 @@ internal class AccountViewModel @Inject constructor(
     private val createAccountUseCase: CreateAccountUseCase,
     private val updateAccountUseCase: UpdateAccountUseCase,
     private val getAccountIconUseCase: GetAccountIconUseCase,
-    private val clipboardService: ClipboardService
+    private val clipboardService: ClipboardService,
+    loggerFactory: LoggerFactory
 ): AndroidViewModel(application) {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(AccountViewModel_LogMetadata.TAG)
 
     /**
      * Mapper to map tags from their domain model to the UI DTO.
@@ -589,11 +600,19 @@ internal class AccountViewModel @Inject constructor(
         }
         else {
             //Account edited:
-            return account.descriptor.name != name
-                    || account.descriptor.description != description
-                    || account.tags != selectedTags.map { tag -> tagMapper.toDomain(tag) }
-                    || !areDetailListsIdentical(account.details, details)
-                    || account.targets != targets
+            val nameChanged: Boolean = account.descriptor.name != name
+            val descriptionChanged: Boolean = account.descriptor.description != description
+            val tagsChanged: Boolean = account.tags != selectedTags.map { tag -> tagMapper.toDomain(tag) }
+            val detailsChanged: Boolean = !areDetailListsIdentical(account.details, details)
+            val targetsChanged: Boolean = account.targets != targets
+
+            logger.debug("NameChanged: $nameChanged; DescriptionChanged: $descriptionChanged; TagsChanged: $tagsChanged; DetailsChanged: $detailsChanged; TargetsChanged: $targetsChanged")
+
+            return nameChanged
+                    || descriptionChanged
+                    || tagsChanged
+                    || detailsChanged
+                    || targetsChanged
         }
     }
 

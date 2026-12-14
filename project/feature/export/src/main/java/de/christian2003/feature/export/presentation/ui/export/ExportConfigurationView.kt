@@ -1,5 +1,6 @@
 package de.christian2003.feature.export.presentation.ui.export
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
@@ -33,6 +34,7 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -65,7 +67,7 @@ internal fun ExportConfigurationView(
     passwordError: InputError?,
     repeatPasswordError: InputError?,
     onDismissHelpCard: () -> Unit,
-    onDirectoryUriChange: (Uri) -> Unit,
+    onDirectoryUriChange: (uri: Uri, flags: Int) -> Unit,
     onSelectAccounts: () -> Unit,
     onSelectFiles: () -> Unit,
     onFileNameChange: (String) -> Unit,
@@ -110,8 +112,8 @@ internal fun ExportConfigurationView(
         //Directory:
         DirectorySelector(
             dirUri = directoryUri,
-            onDirUriChange = {
-                onDirectoryUriChange(it)
+            onDirUriChange = { uri, flags ->
+                onDirectoryUriChange(uri, flags)
             },
             onContinueToNext = {
                 fileNameFocusRequester.requestFocus()
@@ -369,15 +371,19 @@ private fun DataSelectorItem(
 @Composable
 private fun DirectorySelector(
     dirUri: Uri?,
-    onDirUriChange: (Uri) -> Unit,
+    onDirUriChange: (uri: Uri, flags: Int) -> Unit,
     onContinueToNext: () -> Unit,
     modifier: Modifier = Modifier,
     errorMessage: String? = null,
 ) {
+    val context: Context = LocalContext.current
+
     //Launcher to launch activity to select a directory:
     val dirSelectorLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        if (result.data?.data != null) {
-            onDirUriChange(result.data!!.data!!)
+        val uri: Uri? = result.data?.data
+        val flags: Int? = result.data?.flags
+        if (uri != null && flags != null) {
+            onDirUriChange(uri, flags)
         }
     }
 

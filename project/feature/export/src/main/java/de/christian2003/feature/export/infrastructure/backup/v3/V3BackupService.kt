@@ -9,7 +9,10 @@ import android.os.Build
 import android.provider.Settings
 import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
+import de.christian2003.build.processor.log.GenerateLogger
 import de.christian2003.core.common.domain.services.FilesystemService
+import de.christian2003.core.common.domain.services.Logger
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.security.domain.services.CipherService
 import de.christian2003.core.security.domain.services.KdfService
 import de.christian2003.data.accounts.application.usecases.CreateAccountsBatchUseCase
@@ -62,16 +65,17 @@ import javax.crypto.AEADBadTagException
 /**
  * Backup service for V3 backups of Password Vault data.
  *
- * @param accountMapper                                 Mapper for accounts.
- * @param tagMapper                                     Mapper for tags.
- * @param getAccountsByIdsUseCase                       Use case to get accounts by their IDs.
- * @param createAccountsBatchUseCase                    Use case to create a batch of accounts.
- * @param getAllTagsUseCase                             Use case to get all tags.
- * @param kdfService                                    Service used to generate a cryptographic
- *                                                      key from a seed.
- * @param cipherService                                 Service used for cryptographic operations.
- * @param filesystemService                             Service used for filesystem operations.
+ * @param accountMapper                 Mapper for accounts.
+ * @param tagMapper                     Mapper for tags.
+ * @param getAccountsByIdsUseCase       Use case to get accounts by their IDs.
+ * @param createAccountsBatchUseCase    Use case to create a batch of accounts.
+ * @param getAllTagsUseCase             Use case to get all tags.
+ * @param kdfService                    Service used to generate a cryptographic key from a seed.
+ * @param cipherService                 Service used for cryptographic operations.
+ * @param filesystemService             Service used for filesystem operations.
+ * @param loggerFactory                 Factory to create a logger.
  */
+@GenerateLogger
 internal class V3BackupService @Inject constructor(
     @param:ApplicationContext private val context: Context,
     private val accountMapper: V3BackupAccountMapper,
@@ -81,7 +85,8 @@ internal class V3BackupService @Inject constructor(
     private val getAllTagsUseCase: GetAllTagsUseCase,
     private val kdfService: KdfService,
     private val cipherService: CipherService,
-    private val filesystemService: FilesystemService
+    private val filesystemService: FilesystemService,
+    loggerFactory: LoggerFactory
 ): ExportService, ImportService {
 
     companion object {
@@ -104,6 +109,11 @@ internal class V3BackupService @Inject constructor(
 
     }
 
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(V3BackupService_LogMetadata.TAG)
 
     /**
      * Json (de)serializer.
@@ -150,6 +160,8 @@ internal class V3BackupService @Inject constructor(
      */
     override fun createExport(config: ExportConfig): Flow<Float> = flow {
         emit(0.0f) //Signal starting progress
+
+        logger.info("Begin creating export for ${config.accounts.size} accounts")
 
         if (config.encryptionKeySeed == null || config.encryptionKeySeed.isEmpty()) {
             throw IllegalExportConfigException("Export config must contain encryption key seed")
