@@ -24,7 +24,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import de.christian2003.core.common.domain.abstraction.LandingPluginContext
-import de.christian2003.passwordvault.R
 import de.christian2003.passwordvault.presentation.models.dto.QuickAccessItemUiDto
 import de.christian2003.passwordvault.presentation.viewmodels.QuickAccessViewModel
 

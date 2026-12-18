@@ -9,6 +9,9 @@
     <string name="main_accounts_delete">Delete account</string>
     <string name="main_deleteAccountText">Are you sure you want to delete \"%1$s\"? This cannot be undone.</string>
 
+    <string name="accounts_latest_title">Latest accounts</string>
+    <string name="accounts_latest_button_showAll">Show all</string>
+
 
     <!-- Screen through which to view / edit accounts -->
     <string name="account_titleReorder">Reorder</string>

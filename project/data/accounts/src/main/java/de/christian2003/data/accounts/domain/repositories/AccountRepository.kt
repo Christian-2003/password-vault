@@ -23,6 +23,14 @@ internal interface AccountRepository {
 
 
     /**
+     * Returns a list which contains the account descriptors of the accounts that were edited last.
+     *
+     * @return  List of the latest account descriptors.
+     */
+    fun getLatestAccountDescriptors(): Flow<List<AccountDescriptor>>
+
+
+    /**
      * Returns the account descriptor with the specified ID or null if no account descriptor is
      * found.
      *

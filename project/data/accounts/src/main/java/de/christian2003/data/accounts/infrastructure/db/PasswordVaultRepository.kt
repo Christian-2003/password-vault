@@ -120,6 +120,24 @@ internal class PasswordVaultRepository @Inject constructor(
 
 
     /**
+     * Returns a list which contains the account descriptors of the accounts that were edited last.
+     *
+     * @return  List of the latest account descriptors.
+     */
+    override fun getLatestAccountDescriptors(): Flow<List<AccountDescriptor>> {
+        return accountDao.selectLatestAccounts().map { accountEntities ->
+            accountEntities.map { accountEntity ->
+                val targets: List<Target> = targetDao.selectAllForAccount(accountEntity.id).first().map { targetEntity ->
+                    targetMapper.toDomain(targetEntity)
+                }
+                val descriptor: AccountDescriptor = accountMapper.toDescriptor(accountEntity, targets)
+                return@map descriptor
+            }
+        }
+    }
+
+
+    /**
      * Returns the account descriptor with the specified ID or null if no account descriptor is
      * found.
      *

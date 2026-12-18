@@ -28,6 +28,9 @@ interface AccountDao {
     @Query("SELECT * FROM accounts")
     fun selectAllAccountsWithoutTags(): Flow<List<AccountEntity>>
 
+    @Query("SELECT * FROM accounts ORDER BY editedAt DESC LIMIT 5")
+    fun selectLatestAccounts(): Flow<List<AccountEntity>>
+
     @Query("SELECT * FROM accounts WHERE id = :id")
     suspend fun selectAccountWithoutTagsById(id: Uuid): AccountEntity?
 
