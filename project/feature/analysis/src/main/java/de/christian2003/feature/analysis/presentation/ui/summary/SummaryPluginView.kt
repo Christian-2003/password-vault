@@ -34,6 +34,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.christian2003.core.common.domain.abstraction.LandingPluginContext
 import de.christian2003.core.ui.composables.Shape
+import de.christian2003.core.ui.theme.customColors
 import de.christian2003.feature.analysis.R
 import de.christian2003.feature.analysis.domain.entities.SecurityResultOverview
 import de.christian2003.feature.analysis.navigation.AnalysisDestination
@@ -174,12 +175,12 @@ private fun ResultItem(
     modifier: Modifier = Modifier
 ) {
     val highlightColor: Color = if (count == 0) {
-        MaterialTheme.colorScheme.primary
+        MaterialTheme.customColors.successColors.success
     } else {
         MaterialTheme.colorScheme.error
     }
     val onHighlightColor: Color = if (count == 0) {
-        MaterialTheme.colorScheme.onPrimary
+        MaterialTheme.customColors.successColors.onSuccess
     } else {
         MaterialTheme.colorScheme.onError
     }

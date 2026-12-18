@@ -32,6 +32,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
@@ -224,11 +225,10 @@ fun TextInput(
         null
     }
 
-    val adjustedKeyboardOptions = if (isPassword) {
-        keyboardOptions.copy(autoCorrectEnabled = false)
-    } else {
-        keyboardOptions
-    }
+    val adjustedKeyboardOptions = keyboardOptions.copy(
+        autoCorrectEnabled = false,
+        keyboardType = KeyboardType.Password
+    )
 
     Row(
         modifier = modifier.fillMaxWidth(),

@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.graphics.shapes.RoundedPolygon
 import de.christian2003.core.ui.composables.NavigationBarProtection
 import de.christian2003.core.ui.composables.Shape
+import de.christian2003.core.ui.theme.customColors
 import de.christian2003.feature.analysis.presentation.viewmodels.AnalysisViewModel
 import kotlin.uuid.Uuid
 import de.christian2003.feature.analysis.R
@@ -306,12 +307,12 @@ private fun ResultSection(
     modifier: Modifier = Modifier
 ) {
     val highlightColor: Color = if (accountsCount == 0) {
-        MaterialTheme.colorScheme.primary
+        MaterialTheme.customColors.successColors.success
     } else {
         MaterialTheme.colorScheme.error
     }
     val onHighlightColor: Color = if (accountsCount == 0) {
-        MaterialTheme.colorScheme.onPrimary
+        MaterialTheme.customColors.successColors.onSuccess
     } else {
         MaterialTheme.colorScheme.onError
     }
