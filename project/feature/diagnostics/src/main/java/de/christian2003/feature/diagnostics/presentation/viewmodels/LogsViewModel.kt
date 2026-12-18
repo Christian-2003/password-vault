@@ -85,9 +85,11 @@ internal class LogsViewModel @Inject constructor(
      * Initializes the view model.
      */
     init {
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
+            logger.debug("Begin loading all log files")
             val files: List<LogUiDto> = getAllLogFiles()
             allLogFiles = files
+            logger.debug("Finish loading all log files")
         }
     }
 
@@ -146,19 +148,13 @@ internal class LogsViewModel @Inject constructor(
      *
      * @return  List of all log files.
      */
-    private suspend fun getAllLogFiles(): List<LogUiDto> {
+    private suspend fun getAllLogFiles(): List<LogUiDto> = withContext(Dispatchers.IO) {
         val logFiles: MutableList<LogUiDto> = mutableListOf()
-
-        val formatter: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
 
         val files: Map<File, LocalDate> = getAllLogFilesUseCase.getAllLogFiles()
         files.forEach { (file, date) ->
             val name: String = file.name
             val size: Long = file.length()
-
-            //Log file name is always "app_<date>.log
-            val underscoreIndex: Int = name.lastIndexOf('_')
-            val separatorIndex: Int = name.lastIndexOf('-')
 
             val dto = LogUiDto(
                 file = file,
@@ -170,8 +166,7 @@ internal class LogsViewModel @Inject constructor(
             logFiles.add(dto)
         }
 
-
-        return logFiles
+        return@withContext logFiles
     }
 
 }

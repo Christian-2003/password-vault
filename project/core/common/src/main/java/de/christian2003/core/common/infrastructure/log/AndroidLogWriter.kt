@@ -15,6 +15,15 @@ import javax.inject.Inject
  */
 internal class AndroidLogWriter @Inject constructor(): LogWriter {
 
+    companion object {
+
+        /**
+         * Tag for Logcat entries.
+         */
+        private const val TAG = "PasswordVaultLogWriter"
+
+    }
+
     /**
      * Writes the provided log entry to the log.
      *
@@ -22,11 +31,11 @@ internal class AndroidLogWriter @Inject constructor(): LogWriter {
      */
     override suspend fun write(entry: LogEntry) {
         when (entry.level) {
-            LogLevel.Debug -> Log.d(entry.tag, entry.message, entry.throwable)
-            LogLevel.Info -> Log.i(entry.tag, entry.message, entry.throwable)
-            LogLevel.Warn -> Log.w(entry.tag, entry.message, entry.throwable)
-            LogLevel.Error -> Log.e(entry.tag, entry.message, entry.throwable)
-            LogLevel.Fatal -> Log.e(entry.tag, entry.message, entry.throwable)
+            LogLevel.Debug -> Log.d(TAG, "[${entry.tag}] ${entry.message}", entry.throwable)
+            LogLevel.Info -> Log.i(TAG, "[${entry.tag}] ${entry.message}", entry.throwable)
+            LogLevel.Warn -> Log.w(TAG, "[${entry.tag}] ${entry.message}", entry.throwable)
+            LogLevel.Error -> Log.e(TAG, "[${entry.tag}] ${entry.message}", entry.throwable)
+            LogLevel.Fatal -> Log.e(TAG, "[${entry.tag}] ${entry.message}", entry.throwable)
         }
     }
 
