@@ -70,13 +70,14 @@
 
     <string name="settings_dev_title">Developer settings</string>
     <string name="settings_dev_enabled">Developer settings</string>
-    <string name="settings_dev_skipBiometricsTitle">Skip biometrics</string>
-    <string name="settings_dev_skipBiometricsInfo">Do not show biometrics dialog when opening app</string>
-    <string name="settings_dev_enableScreenshotsTitle">Enable screenshots</string>
-    <string name="settings_dev_enableScreenshotsInfo">Enable screenshots on sensitive screens.</string>
-    <string name="settings_dev_declineLegalTitle">Revoke legal contract</string>
-    <string name="settings_dev_declineLegalInfo">Declines Privacy Policy and Terms of Service</string>
-    <string name="settings_dev_declineLegalSnackbarText">Legal contract revoked</string>
+    <string name="settings_dev_general">General</string>
+    <string name="settings_dev_general_skipBiometricsTitle">Skip biometrics</string>
+    <string name="settings_dev_general_skipBiometricsInfo">Do not show biometrics dialog when opening app</string>
+    <string name="settings_dev_general_enableScreenshotsTitle">Enable screenshots</string>
+    <string name="settings_dev_general_enableScreenshotsInfo">Enable screenshots on sensitive screens.</string>
+    <string name="settings_dev_general_declineLegalTitle">Revoke legal contract</string>
+    <string name="settings_dev_general_declineLegalInfo">Declines Privacy Policy and Terms of Service</string>
+    <string name="settings_dev_general_declineLegalSnackbarText">Legal contract revoked</string>
     <string name="settings_dev_diagnostics">Diagnostics</string>
     <string name="settings_dev_diagnostics_maxFileSizeTitle">Max log file size</string>
     <string name="settings_dev_diagnostics_maxFileSizeInfo">%1$s MB</string>

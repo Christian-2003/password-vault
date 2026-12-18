@@ -8,9 +8,13 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -29,11 +33,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.core.net.toUri
 import coil.ImageLoader
 import coil.compose.AsyncImage
@@ -42,6 +48,7 @@ import coil.request.ImageRequest
 import de.christian2003.core.ui.composables.Headline
 import de.christian2003.core.ui.composables.HeadlineIndentation
 import de.christian2003.core.ui.composables.ListItemContainer
+import de.christian2003.core.ui.composables.NavigationBarProtection
 import de.christian2003.core.ui.composables.settings.SettingsItemButton
 import de.christian2003.core.ui.composables.settings.SettingsItemSwitch
 import de.christian2003.core.ui.theme.ThemeContrast
@@ -104,8 +111,15 @@ internal fun SettingsScreen(
             SnackbarHost(snackbarHostState)
         }
     ) { innerPadding ->
+        val bottomPadding: Dp = innerPadding.calculateBottomPadding()
+
         LazyColumn(
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier
+                .padding(
+                    start = innerPadding.calculateStartPadding(LocalLayoutDirection.current),
+                    top = innerPadding.calculateTopPadding(),
+                    end = innerPadding.calculateEndPadding(LocalLayoutDirection.current)
+                )
         ) {
             //General section:
             item {
@@ -323,6 +337,7 @@ internal fun SettingsScreen(
                 )
             }
 
+            //Developer settings:
             item {
                 AnimatedVisibility(viewModel.devSettings) {
                     SettingsItemButton(
@@ -349,7 +364,13 @@ internal fun SettingsScreen(
                     onQueryImageRequest = { url -> viewModel.requestImage(url) }
                 )
             }
+
+            item {
+                Box(modifier = Modifier.height(bottomPadding))
+            }
         }
+
+        NavigationBarProtection(bottomPadding)
     }
 
     when (viewModel.dialog) {
