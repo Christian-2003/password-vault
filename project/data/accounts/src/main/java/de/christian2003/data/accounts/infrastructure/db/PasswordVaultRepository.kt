@@ -106,13 +106,15 @@ internal class PasswordVaultRepository @Inject constructor(
     override fun getAllAccountDescriptors(): Flow<List<AccountDescriptor>> {
         if (accountDescriptors == null) {
             accountDescriptors = accountDao.selectAllAccountsWithoutTags().map { list ->
-                list.map { account ->
-                    val targets: List<Target> = targetDao.selectAllForAccount(account.id).first().map { targetEntity ->
-                        targetMapper.toDomain(targetEntity)
+                list
+                    .map { account ->
+                        val targets: List<Target> = targetDao.selectAllForAccount(account.id).first().map { targetEntity ->
+                            targetMapper.toDomain(targetEntity)
+                        }
+                        val descriptor: AccountDescriptor = accountMapper.toDescriptor(account, targets)
+                        return@map descriptor
                     }
-                    val descriptor: AccountDescriptor = accountMapper.toDescriptor(account, targets)
-                    return@map descriptor
-                }
+                    .sortedBy { account -> account.name } //Sorting cannot be done by DB, because name is encrypted in 'payload' column
             }
         }
         return accountDescriptors!!
