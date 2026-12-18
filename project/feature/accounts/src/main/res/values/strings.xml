@@ -156,5 +156,20 @@
         <item>Text</item>
         <item>Number</item>
     </string-array>
+    <string-array name="detail_labels">
+        <item>Email address</item> <!-- Email address -->
+        <item>Username</item> <!-- Username -->
+        <item>Password</item> <!-- Password -->
+        <item>Pin code</item> <!-- Pin code -->
+        <item>Security question</item> <!-- Security question -->
+        <item>Name</item> <!-- Personal name -->
+        <item>Phone number</item> <!-- Phone number -->
+        <item>Date of birth</item> <!-- Date -->
+        <item>Website</item> <!-- URL -->
+        <item>Address</item> <!-- Address -->
+        <item>Credit card number</item> <!-- Credit card number -->
+        <item></item> <!-- Text -->
+        <item></item> <!-- Number -->
+    </string-array>
 
 </resources>

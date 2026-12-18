@@ -156,7 +156,7 @@ internal fun DetailSheet(
                     itemIcons = DetailType.entries.map { painterResource(DetailIconDrawable.getDrawableForDetailIcon(it.defaultIcon).drawableRes) },
                     selectedItemIndex = viewModel.type.ordinal,
                     onSelectedItemIndexChange = {
-                        viewModel.type = DetailType.entries[it]
+                        viewModel.updateType(DetailType.entries[it])
                     },
                     label = stringResource(R.string.detail_typeLabel),
                     prefixIcon = painterResource(R.drawable.ic_type),
@@ -170,7 +170,7 @@ internal fun DetailSheet(
                 TextInput(
                     value = viewModel.name,
                     onValueChange = {
-                        viewModel.name = it
+                        viewModel.updateName(it)
                     },
                     label = stringResource(R.string.detail_nameLabel),
                     prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_text),

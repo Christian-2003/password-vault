@@ -14,6 +14,7 @@ import de.christian2003.data.accounts.domain.entities.Detail
 import de.christian2003.data.accounts.domain.entities.DetailIcon
 import de.christian2003.data.accounts.domain.entities.DetailMetadata
 import de.christian2003.data.accounts.domain.entities.DetailType
+import de.christian2003.feature.accounts.R
 import javax.inject.Inject
 
 
@@ -36,9 +37,15 @@ internal class DetailViewModel @Inject constructor(
     private var detail: Detail? = null
 
     /**
+     * Whether the detail name has been edited by the user manually.
+     */
+    private var isNameEditedByUser: Boolean = false
+
+    /**
      * Name of the detail.
      */
     var name: String by mutableStateOf("")
+        private set
 
     /**
      * Content of the detail.
@@ -58,12 +65,13 @@ internal class DetailViewModel @Inject constructor(
     /**
      * Type that can be selected by the user.
      */
-    var type: DetailType by mutableStateOf(DetailType.Text)
+    var type: DetailType by mutableStateOf(DetailType.Email)
+        private set
 
     /**
      * Icon that can be selected by the user.
      */
-    var icon: DetailIcon? by mutableStateOf(DetailIcon.Text)
+    var icon: DetailIcon? by mutableStateOf(DetailIcon.Email)
 
     /**
      * Indicates whether the dialog is used to create a new detail.
@@ -105,7 +113,7 @@ internal class DetailViewModel @Inject constructor(
             content = ""
             isObfuscated = false
             isVisible = true
-            type = DetailType.Text
+            updateType(DetailType.Email)
             icon = null
             isCreatingNewDetail = true
         }
@@ -118,6 +126,36 @@ internal class DetailViewModel @Inject constructor(
             type = detail.type
             icon = detail.icon
             isCreatingNewDetail = false
+        }
+    }
+
+
+    /**
+     * Updates the name of the detail.
+     *
+     * @param name  New name for the detail.
+     */
+    fun updateName(name: String) {
+        isNameEditedByUser = true
+        this.name = name
+    }
+
+
+    /**
+     * Updates the type of the detail.
+     *
+     * @param type  New type for the detail.
+     */
+    fun updateType(type: DetailType) {
+        this.type = type
+        if (!isNameEditedByUser) {
+            //Update label only if label was not edited by user prior:
+            val labels: Array<String> = application.resources.getStringArray(R.array.detail_labels)
+            val index: Int = type.ordinal
+            if (index < labels.size) {
+                val labelForType: String = labels[index]
+                this.name = labelForType
+            }
         }
     }
 
