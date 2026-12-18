@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import de.christian2003.core.ui.composables.Headline
 import de.christian2003.core.ui.composables.HelpCard
 import de.christian2003.core.ui.composables.ListItemContainer
 import de.christian2003.core.ui.composables.NavigationBarProtection
@@ -85,7 +86,7 @@ fun HelpMessagesScreen(
                 )
         ) {
             item {
-                AnimatedVisibility(viewModel.helpCards[HelpCard.HelpMessages] == true) {
+                AnimatedVisibility(viewModel.isHelpCardVisible) {
                     HelpCard(
                         text = stringResource(R.string.help_messages_help),
                         onDismiss = {
@@ -99,17 +100,25 @@ fun HelpMessagesScreen(
                     )
                 }
             }
-            val helpCards = viewModel.helpCards.toList()
-            itemsIndexed(helpCards) { index, (helpCard, visible) ->
-                HelpListItem(
-                    helpCard = helpCard,
-                    visible = visible,
-                    isFirst = index == 0,
-                    isLast = index == helpCards.size - 1,
-                    onClick = { helpCard ->
-                        viewModel.toggleHelpCardVisibility(helpCard)
-                    }
-                )
+            viewModel.groups.forEach { dto ->
+                val cards: List<Pair<HelpCard, Boolean>> = dto.cards.toList()
+
+                item {
+                    Headline(
+                        title = stringResource(dto.group.displayLabelId)
+                    )
+                }
+                itemsIndexed(cards) { index, (card, isVisible) ->
+                    HelpListItem(
+                        helpCard = card,
+                        visible = isVisible,
+                        isFirst = index == 0,
+                        isLast = index == dto.cards.size - 1,
+                        onClick = { helpCard ->
+                            viewModel.toggleHelpCardVisibility(helpCard)
+                        }
+                    )
+                }
             }
             item {
                 Box(

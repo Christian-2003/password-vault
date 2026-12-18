@@ -12,6 +12,9 @@
     <string name="dialog_searchAccounts_emptyPlaceholder_subtitle">Accounts matching your query are shown here</string>
 
     <string name="help_dismissHelpCard">Dismiss</string>
+    <string name="help_group_accounts">Accounts</string>
+    <string name="help_group_security">Security</string>
+    <string name="help_group_other">Other</string>
 
 
     <!-- Buttons -->
