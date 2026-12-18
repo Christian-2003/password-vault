@@ -1,5 +1,6 @@
 package de.christian2003.feature.export.presentation.ui.imprt
 
+import android.content.Context
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -12,12 +13,17 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -26,8 +32,10 @@ import androidx.compose.ui.unit.dp
 import de.christian2003.feature.export.R
 import de.christian2003.feature.export.domain.entities.ProgressState
 import de.christian2003.feature.export.domain.entities.ServiceProgress
-import de.christian2003.feature.export.presentation.ui.common.ProgressView
+import de.christian2003.feature.export.presentation.ui.shared.ProgressView
 import de.christian2003.feature.export.presentation.viewmodels.ImportViewModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 
 /**
@@ -41,6 +49,11 @@ internal fun ImportScreen(
     viewModel: ImportViewModel,
     onNavigateUp: () -> Unit
 ) {
+    val context: Context = LocalContext.current
+    val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
+    val scope: CoroutineScope = rememberCoroutineScope()
+    val progress: ServiceProgress? = viewModel.importProgress
+
     //Launcher shows explorer through which users can select a file to import:
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { result ->
         if (result != null) {
@@ -53,9 +66,7 @@ internal fun ImportScreen(
         importLauncher.launch(viewModel.mimeTypeFilter)
     }
 
-
     //Composable content:
-
     LaunchedEffect(viewModel.importFileUri) {
         if (viewModel.importFileUri == null) {
             launchImportLauncher()
@@ -66,7 +77,17 @@ internal fun ImportScreen(
         topBar = {
             TopBar(
                 title = stringResource(viewModel.importServiceDescriptor.titleId),
-                onNavigateUp = onNavigateUp
+                onNavigateUp = {
+                    if (progress == null || (progress.state == ProgressState.None || progress.state == ProgressState.Finished || progress.state == ProgressState.Failed)) {
+                        onNavigateUp()
+                    }
+                    else {
+                        //Prevent navigation during import:
+                        scope.launch {
+                            snackbarHostState.showSnackbar(context.getString(R.string.progress_snackbarStay))
+                        }
+                    }
+                }
             )
         },
         bottomBar = {
@@ -77,10 +98,11 @@ internal fun ImportScreen(
                 }
             )
         },
+        snackbarHost = {
+            SnackbarHost(snackbarHostState)
+        },
         modifier = Modifier.imePadding()
     ) { innerPadding ->
-        val progress: ServiceProgress? = viewModel.importProgress
-
         if (progress == null || (progress.state == ProgressState.None || progress.state == ProgressState.Finished || progress.state == ProgressState.Failed)) {
             //Displayed to configure import:
             ImportConfigurationView(
@@ -106,7 +128,13 @@ internal fun ImportScreen(
             //Displayed during active import:
             ProgressView(
                 progress = progress,
+                canNavigateAway = false, //Users CANNOT use app while exports run
                 onNavigateUp = onNavigateUp,
+                onShowSnackbarMessage = { message ->
+                    scope.launch {
+                        snackbarHostState.showSnackbar(message)
+                    }
+                },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)

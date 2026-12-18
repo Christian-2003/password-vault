@@ -1,5 +1,7 @@
-package de.christian2003.feature.export.presentation.ui.common
+package de.christian2003.feature.export.presentation.ui.shared
 
+import android.content.Context
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -28,17 +31,31 @@ import de.christian2003.feature.export.R
 /**
  * View displays the progress updates to the user while their import / export runs.
  *
- * @param progress      Current progress.
- * @param onNavigateUp  Callback to navigate up the nav stack.
- * @param modifier      Modifier.
+ * @param progress          Current progress.
+ * @param canNavigateAway   Indicates whether users can navigate away from this screen while the
+ *                          import / export runs.
+ * @param onNavigateUp      Callback to navigate up the nav stack.
+ * @param modifier          Modifier.
  */
 @Composable
 internal fun ProgressView(
     progress: ServiceProgress,
+    canNavigateAway: Boolean,
     onNavigateUp: () -> Unit,
+    onShowSnackbarMessage: (message: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context: Context = LocalContext.current
     var buttonsVisible: Boolean by rememberSaveable { mutableStateOf(true) }
+
+    BackHandler {
+        if (canNavigateAway) {
+            onNavigateUp()
+        }
+        else {
+            onShowSnackbarMessage(context.getString(R.string.progress_snackbarStay))
+        }
+    }
 
     Box(
         contentAlignment = Alignment.Center,
@@ -60,7 +77,7 @@ internal fun ProgressView(
                 )
             }
             Text(
-                text = stringResource(R.string.export_progress_labelProcessing),
+                text = stringResource(R.string.progress_labelProcessing),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center,
@@ -69,7 +86,11 @@ internal fun ProgressView(
                     .padding(top = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical))
             )
             Text(
-                text = stringResource(R.string.export_progress_labelLeave),
+                text = if (canNavigateAway) {
+                    stringResource(R.string.progress_labelLeave)
+                } else {
+                    stringResource(R.string.progress_labelStay)
+                },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.labelMedium,
                 textAlign = TextAlign.Center,
@@ -77,27 +98,29 @@ internal fun ProgressView(
                     .fillMaxWidth()
                     .padding(top = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical))
             )
-            AnimatedVisibility(buttonsVisible) {
-                Column(
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Button(
-                        onClick = onNavigateUp,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical))
+            if (canNavigateAway) {
+                AnimatedVisibility(buttonsVisible) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text(stringResource(R.string.export_progress_buttonContinue))
-                    }
-                    OutlinedButton(
-                        onClick = {
-                            buttonsVisible = false
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical))
-                    ) {
-                        Text(stringResource(R.string.export_progress_buttonStay))
+                        Button(
+                            onClick = onNavigateUp,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical))
+                        ) {
+                            Text(stringResource(R.string.progress_buttonContinue))
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                buttonsVisible = false
+                            },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = dimensionResource(de.christian2003.core.ui.R.dimen.padding_vertical))
+                        ) {
+                            Text(stringResource(R.string.progress_buttonStay))
+                        }
                     }
                 }
             }

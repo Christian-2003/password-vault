@@ -10,9 +10,13 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -27,7 +31,9 @@ import de.christian2003.feature.export.R
 import de.christian2003.feature.export.domain.entities.ServiceProgress
 import de.christian2003.feature.export.domain.entities.ProgressState
 import de.christian2003.feature.export.presentation.model.dialogs.ExportScreenDialog
-import de.christian2003.feature.export.presentation.ui.common.ProgressView
+import de.christian2003.feature.export.presentation.ui.shared.ProgressView
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 
 @Composable
@@ -35,6 +41,9 @@ internal fun ExportScreen(
     viewModel: ExportViewModel,
     onNavigateUp: () -> Unit
 ) {
+    val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
+    val scope: CoroutineScope = rememberCoroutineScope()
+
     Scaffold(
         topBar = {
             TopBar(
@@ -49,6 +58,9 @@ internal fun ExportScreen(
                     viewModel.export()
                 }
             )
+        },
+        snackbarHost = {
+            SnackbarHost(snackbarHostState)
         },
         modifier = Modifier.imePadding()
     ) { innerPadding ->
@@ -100,7 +112,13 @@ internal fun ExportScreen(
         else {
             ProgressView(
                 progress = progress,
+                canNavigateAway = true, //Users can use app while exports run in background
                 onNavigateUp = onNavigateUp,
+                onShowSnackbarMessage = { message ->
+                    scope.launch {
+                        snackbarHostState.showSnackbar(message)
+                    }
+                },
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)

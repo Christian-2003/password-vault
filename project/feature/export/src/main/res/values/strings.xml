@@ -37,10 +37,13 @@
     <string name="export_title_encryption">Configure encryption</string>
     <string name="export_startExport">Export</string>
     <string name="export_templateFilename">export_%1$s.%2$s</string>
-    <string name="export_progress_labelProcessing">Processing…</string>
-    <string name="export_progress_labelLeave">You can leave this screen. We\'ll keep working in the background</string>
-    <string name="export_progress_buttonContinue">Continue in background</string>
-    <string name="export_progress_buttonStay">Stay on this screen</string>
+
+    <string name="progress_labelProcessing">Processing…</string>
+    <string name="progress_labelLeave">You can leave this screen. We\'ll keep working in the background</string>
+    <string name="progress_labelStay">Please wait while we work. This may take some time</string>
+    <string name="progress_snackbarStay">Please wait until work is done</string>
+    <string name="progress_buttonContinue">Continue in background</string>
+    <string name="progress_buttonStay">Stay on this screen</string>
 
 
     <!-- Screen through which to import data -->
