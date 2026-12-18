@@ -169,8 +169,8 @@ internal class DetailViewModel @Inject constructor(
         val detail: Detail? = this.detail
         if (detail == null) {
             //Detail created:
-            return name != ""
-                    || content != ""
+            return (name.isBlank() || isNameEditedByUser)
+                    || content.isNotBlank()
                     || isObfuscated != false
                     || isVisible != true
                     || (icon != null && icon != DetailIcon.Text)
