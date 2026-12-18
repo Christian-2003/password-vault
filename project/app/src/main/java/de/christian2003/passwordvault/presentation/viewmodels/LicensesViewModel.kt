@@ -1,7 +1,6 @@
 package de.christian2003.passwordvault.presentation.viewmodels
 
 import android.app.Application
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,6 +8,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.application
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.christian2003.build.processor.log.GenerateLogger
+import de.christian2003.core.common.domain.services.Logger
+import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.ui.model.HelpCard
 import de.christian2003.passwordvault.R
 import de.christian2003.passwordvault.presentation.models.dto.LicenseUiDto
@@ -25,11 +27,20 @@ import javax.inject.Inject
  * View model for the screen through which users see all software used by Password Vault.
  *
  * @param application   Application.
+ * @param loggerFactory Factory to create a logger.
  */
 @HiltViewModel
+@GenerateLogger
 internal class LicensesViewModel @Inject constructor(
-    application: Application
+    application: Application,
+    loggerFactory: LoggerFactory
 ): AndroidViewModel(application) {
+
+    /**
+     * Logger.
+     */
+    private val logger: Logger = loggerFactory.create(LicensesViewModel_LogMetadata.TAG)
+
 
     /**
      * Whether the help card is visible.
@@ -100,10 +111,10 @@ internal class LicensesViewModel @Inject constructor(
                         }
                     }
                 }
-                this@LicensesViewModel.licenses = licenses
+                this@LicensesViewModel.licenses = licenses.sortedBy { it.displayName }
             }
             catch (e: Exception) {
-                Log.w("Licenses", "Cannot load licenses: ${e.message ?: "Unknown exception"}")
+                logger.warning("Cannot load licenses: ${e.message ?: "Unknown exception"}")
             }
         }
     }
@@ -134,9 +145,10 @@ internal class LicensesViewModel @Inject constructor(
                 displayedLicense = license
                 displayedLicenseText = String(content)
             }
-            catch (_: Exception) {
+            catch (e: Exception) {
                 displayedLicense = null
                 displayedLicenseText = null
+                logger.warning("Cannot load license text: ${e.message ?: "Unknown exception"}")
             }
         }
     }
