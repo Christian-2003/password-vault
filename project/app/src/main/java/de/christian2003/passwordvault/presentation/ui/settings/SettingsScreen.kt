@@ -59,12 +59,9 @@ import de.christian2003.passwordvault.presentation.models.dialogs.SettingsScreen
 import de.christian2003.passwordvault.presentation.viewmodels.SettingsViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
-import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
-import java.time.temporal.Temporal
 
 
 @Composable

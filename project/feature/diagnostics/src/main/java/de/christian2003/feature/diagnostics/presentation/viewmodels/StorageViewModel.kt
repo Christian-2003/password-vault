@@ -155,9 +155,9 @@ internal class StorageViewModel @Inject constructor(
 
         //Generate result:
         val items: List<StorageItemUiDto> = listOf(
+            StorageItemUiDto(totalCacheSize, R.string.storage_item_cacheLabel, de.christian2003.core.ui.R.drawable.ic_reuse),
             StorageItemUiDto(accountsSize + faviconsSize, R.string.storage_item_accountsLabel, de.christian2003.core.ui.R.drawable.ic_accounts),
             StorageItemUiDto(additionalContentSize, R.string.storage_item_additionalContentLabel, de.christian2003.core.ui.R.drawable.ic_content),
-            StorageItemUiDto(totalCacheSize, R.string.storage_item_cacheLabel, de.christian2003.core.ui.R.drawable.ic_reuse),
             StorageItemUiDto(diagnosticsSize, R.string.storage_item_diagnosticsLabel, de.christian2003.core.ui.R.drawable.ic_recommendation, StorageNavDestUiDto.Logs),
             StorageItemUiDto(totalAppSize, R.string.storage_item_appLabel, de.christian2003.core.ui.R.drawable.launcher_foreground_flat)
         )
