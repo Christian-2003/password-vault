@@ -3,6 +3,8 @@ package de.christian2003.data.accounts.application.usecases
 import de.christian2003.data.accounts.domain.entities.AccountCapability
 import de.christian2003.data.accounts.domain.entities.DetailType
 import de.christian2003.data.accounts.domain.repositories.AccountRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 
@@ -23,9 +25,12 @@ class GetAccountCapabilitiesUseCase @Inject internal constructor(
      *
      * @return              List of account capabilities.
      */
-    suspend fun getAccountCapabilities(targetName: String, detailTypes: List<DetailType>): List<AccountCapability> {
+    suspend fun getAccountCapabilities(
+        targetName: String,
+        detailTypes: List<DetailType>
+    ): List<AccountCapability> = withContext(Dispatchers.IO) {
         val capabilities: List<AccountCapability> = accountRepository.getAccountsByMetadata(targetName, detailTypes)
-        return capabilities
+        return@withContext capabilities
     }
 
 }

@@ -2,6 +2,8 @@ package de.christian2003.data.accounts.application.usecases
 
 import de.christian2003.data.accounts.domain.entities.AccountDescriptor
 import de.christian2003.data.accounts.domain.repositories.AccountRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.uuid.Uuid
 
@@ -21,8 +23,8 @@ class GetAccountDescriptorByIdUseCase @Inject internal constructor(
      * @param id    ID of the account descriptor to return.
      * @return      Account descriptor for the specified ID or null.
      */
-    suspend fun getAccountDescriptorById(id: Uuid): AccountDescriptor? {
-        return accountRepository.getAccountDescriptorById(id)
+    suspend fun getAccountDescriptorById(id: Uuid): AccountDescriptor? = withContext(Dispatchers.IO) {
+        return@withContext accountRepository.getAccountDescriptorById(id)
     }
 
 }

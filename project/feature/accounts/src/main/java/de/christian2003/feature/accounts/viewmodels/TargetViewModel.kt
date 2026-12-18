@@ -194,7 +194,7 @@ internal class TargetViewModel @Inject constructor(
     /**
      * Begins loading all installed packages and stores them in "allInstalledPackages".
      */
-    fun loadAllInstalledPackages() = viewModelScope.launch(Dispatchers.Default) {
+    fun loadAllInstalledPackages() = viewModelScope.launch {
         if (allInstalledPackages == null) {
             val allInstalledPackages: List<String> = getAllPackagesUseCase.getInstalledPackages()
 
@@ -226,7 +226,7 @@ internal class TargetViewModel @Inject constructor(
     fun dismissSelectPackageDialog(selectedPackages: Set<String>? = null) {
         dialog = TargetSheetDialog.None
         if (selectedPackages != null) {
-            viewModelScope.launch(Dispatchers.Default) {
+            viewModelScope.launch {
                 //Remove all Android targets that are not part of the selected packages:
                 val targetsToRemove: MutableList<Target> = mutableListOf()
                 targets.forEach { target ->

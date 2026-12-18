@@ -2,6 +2,8 @@ package de.christian2003.data.accounts.application.usecases
 
 import de.christian2003.data.accounts.domain.entities.Account
 import de.christian2003.data.accounts.domain.repositories.AccountRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.uuid.Uuid
 
@@ -21,8 +23,8 @@ class GetAccountsByIdsUseCase @Inject internal constructor(
      * @param accountIds    List of IDs whose accounts to return.
      * @return              List accounts with the provided IDs.
      */
-    suspend fun getAccountsByIds(accountIds: List<Uuid>): List<Account> {
-        return accountRepository.getAccountsByIds(accountIds)
+    suspend fun getAccountsByIds(accountIds: List<Uuid>): List<Account> = withContext(Dispatchers.IO) {
+        return@withContext accountRepository.getAccountsByIds(accountIds)
     }
 
 }

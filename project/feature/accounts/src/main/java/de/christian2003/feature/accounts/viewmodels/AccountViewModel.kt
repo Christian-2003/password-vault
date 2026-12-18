@@ -34,12 +34,10 @@ import de.christian2003.feature.accounts.models.states.AccountScreenHelpState
 import de.christian2003.feature.accounts.models.states.AccountScreenState
 import de.christian2003.feature.accounts.models.dto.TagUiDto
 import de.christian2003.feature.accounts.models.dto.TagUiMapper
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -47,7 +45,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import java.util.UUID
 import javax.inject.Inject
 import kotlin.collections.map
@@ -247,7 +244,7 @@ internal class AccountViewModel @Inject constructor(
             null
         }
 
-        viewModelScope.launch(Dispatchers.IO) {
+        viewModelScope.launch {
             if (id != null) {
                 val account: Account? = getAccountByIdUseCase.getAccountById(id)
                 this@AccountViewModel.account = account
@@ -279,7 +276,7 @@ internal class AccountViewModel @Inject constructor(
     /**
      * Saves the account.
      */
-    fun save() = viewModelScope.launch(Dispatchers.IO) {
+    fun save() = viewModelScope.launch {
         if (name.isNotBlank() && (description.isEmpty() || description.isNotBlank())) {
             val account: Account? = this@AccountViewModel.account
             val tags: List<Tag> = selectedTags.value.map { tag -> tagMapper.toDomain(tag) }
@@ -313,7 +310,7 @@ internal class AccountViewModel @Inject constructor(
      *
      * @param detail    Detail whose content to copy to the clipboard.
      */
-    fun copyToClipboard(detail: Detail) = viewModelScope.launch(Dispatchers.IO) {
+    fun copyToClipboard(detail: Detail) = viewModelScope.launch {
         clipboardService.copyToClipboard(
             label = detail.name,
             data = detail.content,
@@ -462,7 +459,7 @@ internal class AccountViewModel @Inject constructor(
      *
      * @param detailToDelete    Detail to delete or null to dismiss without deleting any detail.
      */
-    fun dismissDeleteDetailDialog(detailToDelete: Detail? = null) = viewModelScope.launch(Dispatchers.Default) {
+    fun dismissDeleteDetailDialog(detailToDelete: Detail? = null) = viewModelScope.launch{
         this@AccountViewModel.detailToDelete = null
         if (detailToDelete != null) {
             details.remove(detailToDelete)
@@ -475,7 +472,7 @@ internal class AccountViewModel @Inject constructor(
      *
      * @param selectedDetailIds IDs of the details to delete or null to dismiss without deleting.
      */
-    fun dismissDeleteDetailsMultiselectDialog(selectedDetailIds: List<Uuid>? = null) = viewModelScope.launch(Dispatchers.Default) {
+    fun dismissDeleteDetailsMultiselectDialog(selectedDetailIds: List<Uuid>? = null) = viewModelScope.launch {
         screenState = AccountScreenState.Default
         visibleDialog = AccountScreenDialog.None
         selectedDetailIds?.forEach { id ->
@@ -657,7 +654,7 @@ internal class AccountViewModel @Inject constructor(
      */
     private fun areTagsIdentical(tags: List<Tag>, selectedTags: List<TagUiDto>): Boolean {
         if (tags.size == selectedTags.size) {
-            tags.forEachIndexed { index, tag ->
+            tags.forEach { tag ->
                 val uiDto: TagUiDto? = selectedTags.firstOrNull { it.id == tag.id }
 
                 if (uiDto == null) {

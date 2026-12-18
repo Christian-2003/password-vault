@@ -2,6 +2,8 @@ package de.christian2003.data.accounts.application.usecases
 
 import de.christian2003.data.accounts.domain.entities.Tag
 import de.christian2003.data.accounts.domain.repositories.TagRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 import kotlin.uuid.Uuid
 
@@ -21,10 +23,7 @@ class UpdateTagUseCase @Inject internal constructor(
      * @param id    ID of the tag to update.
      * @param name  Name for the tag.
      */
-    suspend fun updateTag(
-        id: Uuid,
-        name: String
-    ) {
+    suspend fun updateTag(id: Uuid, name: String) = withContext(Dispatchers.IO) {
         val tag: Tag? = tagRepository.getTagById(id)
 
         if (tag != null) {

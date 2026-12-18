@@ -5,6 +5,8 @@ import de.christian2003.core.common.application.usecases.GetFaviconUseCase
 import de.christian2003.data.accounts.domain.entities.AccountDescriptor
 import de.christian2003.data.accounts.domain.entities.Target
 import de.christian2003.data.accounts.domain.repositories.PackagesRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 
@@ -25,8 +27,8 @@ class GetAccountIconUseCase @Inject internal constructor(
      * @param account   Account for which to return the icon.
      * @return          Icon drawable.
      */
-    suspend fun getAccountIcon(account: AccountDescriptor): Drawable? {
-        return getAccountIcon(account.targets)
+    suspend fun getAccountIcon(account: AccountDescriptor): Drawable? = withContext(Dispatchers.IO) {
+        return@withContext getAccountIcon(account.targets)
     }
 
 
@@ -36,13 +38,13 @@ class GetAccountIconUseCase @Inject internal constructor(
      * @param targets   List of targets for which to return an icon.
      * @return          Icon drawable.
      */
-    suspend fun getAccountIcon(targets: List<Target>): Drawable? {
+    suspend fun getAccountIcon(targets: List<Target>): Drawable? = withContext(Dispatchers.IO) {
         targets.forEach { target ->
             if (target.isAndroidApp()) {
                 //Android app:
                 val drawable: Drawable? = repository.getIconForPackage(target.name)
                 if (drawable != null) {
-                    return drawable
+                    return@withContext drawable
                 }
             }
             else {
@@ -50,11 +52,11 @@ class GetAccountIconUseCase @Inject internal constructor(
                 val domain: String = target.name
                 val drawable: Drawable? = getFaviconUseCase.getFaviconDrawable(domain)
                 if (drawable != null) {
-                    return drawable
+                    return@withContext  drawable
                 }
             }
         }
-        return null
+        return@withContext  null
     }
 
 }

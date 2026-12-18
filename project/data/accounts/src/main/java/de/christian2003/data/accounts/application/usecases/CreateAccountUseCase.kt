@@ -10,7 +10,9 @@ import de.christian2003.data.accounts.domain.entities.Tag
 import de.christian2003.data.accounts.domain.entities.Target
 import de.christian2003.data.accounts.domain.repositories.AccountRepository
 import de.christian2003.data.accounts.domain.repositories.TagRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 
@@ -49,7 +51,7 @@ class CreateAccountUseCase @Inject internal constructor(
         details: List<Detail>,
         tags: List<Tag>,
         targets: List<Target>
-    ) {
+    ) = withContext(Dispatchers.IO) {
         val account = Account(
             descriptor = AccountDescriptor(
                 name = name,

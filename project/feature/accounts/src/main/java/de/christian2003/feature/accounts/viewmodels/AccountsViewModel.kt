@@ -31,7 +31,7 @@ internal class AccountsViewModel @Inject constructor(
     var accountToDelete: AccountDescriptor? by mutableStateOf(null)
 
 
-    fun deleteAccount() = viewModelScope.launch(Dispatchers.IO) {
+    fun deleteAccount() = viewModelScope.launch {
         val accountToDelete: AccountDescriptor? = this@AccountsViewModel.accountToDelete
         this@AccountsViewModel.accountToDelete = null
         if (accountToDelete != null) {

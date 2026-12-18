@@ -36,7 +36,7 @@ internal class LatestAccountsPluginViewModel @Inject constructor(
     }
 
 
-    fun deleteAccount() = viewModelScope.launch(Dispatchers.IO) {
+    fun deleteAccount() = viewModelScope.launch {
         val accountToDelete: AccountDescriptor? = this@LatestAccountsPluginViewModel.accountToDelete
         this@LatestAccountsPluginViewModel.accountToDelete = null
         if (accountToDelete != null) {

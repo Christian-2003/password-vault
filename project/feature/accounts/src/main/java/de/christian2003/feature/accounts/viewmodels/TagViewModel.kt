@@ -135,7 +135,7 @@ internal class TagViewModel @Inject constructor(
      * Deletes the tag that is currently stored in "tagToDelete". After the function finishes,
      * the attribute "tagToDelete" will be set to null.
      */
-    fun deleteTag() = viewModelScope.launch(Dispatchers.IO) {
+    fun deleteTag() = viewModelScope.launch {
         val tag: TagUiDto? = this@TagViewModel.tagToDelete
         this@TagViewModel.tagToDelete = null
         if (tag != null) {
@@ -148,7 +148,7 @@ internal class TagViewModel @Inject constructor(
     /**
      * Saves the tag that is passed as argument.
      */
-    fun saveTag(tagName: String) = viewModelScope.launch(Dispatchers.IO) {
+    fun saveTag(tagName: String) = viewModelScope.launch {
         val tagToEdit: TagUiDto? = this@TagViewModel.tagToEdit
         this@TagViewModel.tagToEdit = null
         if (tagToEdit != null) {
@@ -163,7 +163,7 @@ internal class TagViewModel @Inject constructor(
     /**
      * Creates the new tag that is passed as argument.
      */
-    fun createTag(tagName: String) = viewModelScope.launch(Dispatchers.IO) {
+    fun createTag(tagName: String) = viewModelScope.launch {
         createTagUseCase.createTag(
             name = tagName
         )
