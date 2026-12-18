@@ -22,6 +22,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.SoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
@@ -49,6 +51,7 @@ internal fun SearchScreen(
     onNavigateUp: () -> Unit,
     onNavigateToAccount: (Uuid) -> Unit
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
     val allTags: List<Tag> by viewModel.allTags.collectAsState(emptyList())
     val focusRequester: FocusRequester = remember { FocusRequester() }
 
@@ -68,6 +71,7 @@ internal fun SearchScreen(
                 },
                 onNavigateUp = onNavigateUp,
                 onSearch = {
+                    keyboardController?.hide()
                     viewModel.startSearch()
                 }
             )

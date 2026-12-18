@@ -26,6 +26,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -57,12 +58,14 @@ internal fun LoginScreen(
     onNavigateToRecovery: () -> Unit,
     onBiometricUnlock: suspend () -> Boolean
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
     val errorPassword: String = stringResource(R.string.login_errorPassword)
     val focusRequester: FocusRequester = remember { FocusRequester() }
 
     val invokeOnFinish: () -> Unit = {
         coroutineScope.launch(Dispatchers.Default) {
+            keyboardController?.hide()
             viewModel.unlockMasterKey()
             if (!viewModel.isUnlockingMasterKey && viewModel.isPasswordValid) {
                 withContext(Dispatchers.Main) {

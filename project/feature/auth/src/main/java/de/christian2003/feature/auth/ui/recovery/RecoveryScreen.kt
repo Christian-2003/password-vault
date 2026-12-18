@@ -24,6 +24,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -57,10 +58,12 @@ internal fun RecoveryScreen(
     onNavigateUp: () -> Unit,
     onContinue: () -> Unit
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
     val recoveryCodeFocusRequester: FocusRequester = remember { FocusRequester() }
 
     val invokeOnContinue: () -> Unit = {
+        keyboardController?.hide()
         coroutineScope.launch(Dispatchers.Default) {
             val result: Boolean = viewModel.verifyRecoveryCode()
             if (result) {

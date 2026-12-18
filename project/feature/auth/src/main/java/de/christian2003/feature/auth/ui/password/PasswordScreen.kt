@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -57,6 +58,7 @@ internal fun PasswordScreen(
     onNavigateUp: () -> Unit,
     onContinue: () -> Unit,
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
     val currentPasswordFocusRequester: FocusRequester = remember { FocusRequester() }
     val newPasswordFocusRequester: FocusRequester = remember { FocusRequester() }
@@ -64,6 +66,7 @@ internal fun PasswordScreen(
     val focusManager: FocusManager = LocalFocusManager.current
 
     val invokeOnContinue: () -> Unit = {
+        keyboardController?.hide()
         when (viewModel.state) {
             PasswordScreenState.ChangePassword, PasswordScreenState.GenerateNewRecoveryCodes, PasswordScreenState.EnableBiometrics -> {
                 //When changing password or enabling biometrics, verify if password is valid:

@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -265,8 +266,20 @@ private fun DialogHeader(
     onSearch: suspend (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val keyboardController = LocalSoftwareKeyboardController.current
     var searchQuery: String? by remember { mutableStateOf(null) }
     val coroutineScope: CoroutineScope = rememberCoroutineScope()
+
+    val invokeOnSearch: () -> Unit = {
+        coroutineScope.launch {
+            keyboardController?.hide()
+
+            val query: String? = searchQuery
+            if (query != null) {
+                onSearch(query)
+            }
+        }
+    }
 
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -295,11 +308,7 @@ private fun DialogHeader(
                     onQueryChange = { query ->
                         searchQuery = query
                     },
-                    onSearch = {
-                        coroutineScope.launch {
-                            onSearch(query)
-                        }
-                    },
+                    onSearch = invokeOnSearch,
                     modifier = Modifier.weight(1f)
                 )
                 LaunchedEffect(Unit) {
@@ -317,12 +326,7 @@ private fun DialogHeader(
                 }
                 else {
                     //Start search:
-                    coroutineScope.launch {
-                        val query: String? = searchQuery
-                        if (query != null) {
-                            onSearch(query)
-                        }
-                    }
+                    invokeOnSearch()
                 }
             },
             modifier = Modifier.padding(
