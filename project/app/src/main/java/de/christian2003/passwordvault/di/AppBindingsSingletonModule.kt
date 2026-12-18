@@ -4,6 +4,8 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
+import de.christian2003.core.common.domain.abstraction.LandingPlugin
 import de.christian2003.passwordvault.domain.repositories.HelpPagesRepository
 import de.christian2003.passwordvault.domain.repositories.LegalPagesRepository
 import de.christian2003.passwordvault.domain.repositories.OtherSoftwareRepository
@@ -12,6 +14,7 @@ import de.christian2003.passwordvault.infrastructure.helppages.RestHelpPagesRepo
 import de.christian2003.passwordvault.infrastructure.legal.RestLegalPagesRepository
 import de.christian2003.passwordvault.infrastructure.othersoftware.RestOtherSoftwareRepository
 import de.christian2003.passwordvault.infrastructure.update.RestUpdateRepository
+import de.christian2003.passwordvault.presentation.ui.quickaccess.QuickAccessPlugin
 
 
 @Module
@@ -39,5 +42,15 @@ internal abstract class CommonBindingsSingletonModule {
     abstract fun bindUpdateRepository(
         impl: RestUpdateRepository
     ): UpdateRepository
+
+
+
+    //========================= PLUGINS =========================
+
+    @Binds
+    @IntoSet
+    abstract fun bindQuickAccessPlugin(
+        impl: QuickAccessPlugin
+    ): LandingPlugin
 
 }

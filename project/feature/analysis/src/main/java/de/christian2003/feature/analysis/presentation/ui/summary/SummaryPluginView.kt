@@ -31,7 +31,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import de.christian2003.core.common.domain.abstraction.LandingPluginContext
 import de.christian2003.core.ui.composables.Shape
 import de.christian2003.core.ui.theme.customColors

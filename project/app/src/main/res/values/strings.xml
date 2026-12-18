@@ -12,6 +12,13 @@
     <string name="home_update_buttonDownload">Download</string>
     <string name="home_update_buttonDismiss">Dismiss</string>
 
+    <string name="home_quickAccess_accountsLabel">Accounts</string>
+    <string name="home_quickAccess_addLabel">Create new account</string>
+    <string name="home_quickAccess_autofillLabel">Autofill</string>
+    <string name="home_quickAccess_analysisLabel">Password Analysis</string>
+    <string name="home_quickAccess_tutorialsLabel">Tutorials</string>
+    <string name="home_quickAccess_exportLabel">Export data</string>
+
 
     <!-- Screen displaying app settings -->
     <string name="settings_title">Settings</string>

@@ -52,6 +52,9 @@ internal object SettingsFlow
 @Serializable
 internal object LegalDestination
 
+@Serializable
+internal object HelpPagesDestination
+
 
 internal fun NavGraphBuilder.mainFlow(
     mainViewModel: MainViewModel,
@@ -122,6 +125,13 @@ internal fun NavGraphBuilder.mainFlow(
                 navController.navigate(AccountDestination(null))
             },
             viewWrapper = viewWrapper
+        )
+
+        //Help pages (Required here so that quick actions can navigate there):
+        helpPagesDestination(
+            onNavigateUp = {
+                navController.navigateUp()
+            }
         )
 
     }
@@ -228,6 +238,20 @@ internal fun NavGraphBuilder.legalDestination(
 }
 
 
+internal fun NavGraphBuilder.helpPagesDestination(
+    onNavigateUp: () -> Unit
+) {
+    composable<HelpPagesDestination> {
+        val viewModel: HelpPagesViewModel = hiltViewModel()
+
+        HelpPagesScreen(
+            viewModel = viewModel,
+            onNavigateUp = onNavigateUp
+        )
+    }
+}
+
+
 // =============== Private destinations ===============
 
 @Serializable
@@ -241,9 +265,6 @@ private object DevSettingsDestination
 
 @Serializable
 private object HelpMessagesDestination
-
-@Serializable
-private object HelpPagesDestination
 
 @Serializable
 private object LicensesDestination
@@ -329,20 +350,6 @@ private fun NavGraphBuilder.helpMessagesDestination(
         val viewModel: HelpMessagesViewModel = hiltViewModel()
 
         HelpMessagesScreen(
-            viewModel = viewModel,
-            onNavigateUp = onNavigateUp
-        )
-    }
-}
-
-
-private fun NavGraphBuilder.helpPagesDestination(
-    onNavigateUp: () -> Unit
-) {
-    composable<HelpPagesDestination> {
-        val viewModel: HelpPagesViewModel = hiltViewModel()
-
-        HelpPagesScreen(
             viewModel = viewModel,
             onNavigateUp = onNavigateUp
         )
