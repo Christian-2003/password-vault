@@ -11,6 +11,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import androidx.core.net.toUri
@@ -115,7 +116,7 @@ internal class ExportViewModel @Inject constructor(
             || exportProgress?.state == ProgressState.None
     }
 
-    val selectedAccountIds: MutableSet<Uuid> = mutableSetOf()
+    val selectedAccountIds: MutableSet<Uuid> = mutableStateSetOf()
 
     var dialog: ExportScreenDialog by mutableStateOf(ExportScreenDialog.None)
         private set
