@@ -7,6 +7,7 @@ import dagger.hilt.components.SingletonComponent
 import dagger.multibindings.IntoSet
 import de.christian2003.core.common.domain.repositories.FaviconRepository
 import de.christian2003.core.common.domain.repositories.LogRetentionRepository
+import de.christian2003.core.common.domain.services.AppInfoService
 import de.christian2003.core.common.domain.services.ClipboardService
 import de.christian2003.core.common.domain.services.ConnectivityCheckerService
 import de.christian2003.core.common.domain.services.FilesystemService
@@ -19,6 +20,7 @@ import de.christian2003.core.common.infrastructure.log.FileLogRetentionRepositor
 import de.christian2003.core.common.infrastructure.log.FileLogWriter
 import de.christian2003.core.common.infrastructure.log.PasswordVaultLoggerFactory
 import de.christian2003.core.common.infrastructure.migration.PasswordVaultMigrationService
+import de.christian2003.core.common.infrastructure.services.AndroidAppInfoService
 import de.christian2003.core.common.infrastructure.services.AndroidClipboardService
 import de.christian2003.core.common.infrastructure.services.AndroidConnectivityCheckerService
 import de.christian2003.core.common.infrastructure.services.AndroidFilesystemService
@@ -59,6 +61,11 @@ internal abstract class CommonBindingsSingletonModule {
     abstract fun bindMigrationService(
         impl: PasswordVaultMigrationService
     ): MigrationService
+
+    @Binds
+    abstract fun bindAppInfoService(
+        impl: AndroidAppInfoService
+    ): AppInfoService
 
     @Binds
     @IntoSet
