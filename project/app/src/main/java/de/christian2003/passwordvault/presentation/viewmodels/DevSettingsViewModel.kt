@@ -113,6 +113,18 @@ class DevSettingsViewModel @Inject constructor(
 
 
     /**
+     * Forces migration to start with next app launch.
+     */
+    fun enforceMigration() {
+        preferences.edit {
+            remove("migration_version")
+            remove("migration_last_successful")
+            remove("migration_time")
+        }
+    }
+
+
+    /**
      * Toggles whether the developer settings are enabled.
      *
      * @param enabled   Whether dev settings are enabled.

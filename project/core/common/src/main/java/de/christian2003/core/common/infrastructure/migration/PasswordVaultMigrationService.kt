@@ -60,7 +60,11 @@ internal class PasswordVaultMigrationService @Inject constructor(
      */
     override fun isMigrationRequired(): Boolean {
         val previousVersion: Int = preferences.getInt("migration_version", 0)
-        return previousVersion < CURRENT_VERSION
+        val lastSuccessfulVersion: Int = preferences.getInt("migration_last_successful", 0)
+
+        val migrationStartVersion: Int = min(previousVersion, lastSuccessfulVersion)
+
+        return migrationStartVersion < CURRENT_VERSION
     }
 
 

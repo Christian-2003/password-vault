@@ -47,8 +47,10 @@ import de.christian2003.feature.export.navigation.importsFlow
 import de.christian2003.feature.search.navigation.searchDestination
 import de.christian2003.passwordvault.navigation.LegalDestination
 import de.christian2003.passwordvault.navigation.MainFlow
+import de.christian2003.passwordvault.navigation.MigrationDestination
 import de.christian2003.passwordvault.navigation.legalDestination
 import de.christian2003.passwordvault.navigation.mainFlow
+import de.christian2003.passwordvault.navigation.migrationDestination
 import de.christian2003.passwordvault.navigation.settingsFlow
 import de.christian2003.passwordvault.presentation.viewmodels.ActivityViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.MainViewModel
@@ -213,7 +215,13 @@ fun PasswordVault(
             //Login screen:
             loginDestination(
                 onContinue = {
-                    navController.navigate(MainFlow) {
+                    val route: Any = if (mainViewModel.isMigrationRequired) {
+                        MigrationDestination
+                    } else {
+                        MainFlow
+                    }
+
+                    navController.navigate(route) {
                         popUpTo<LoginDestination> {
                             inclusive = true
                         }
@@ -253,6 +261,17 @@ fun PasswordVault(
                 },
                 onCancel = {
                     activity.finish()
+                }
+            )
+
+            //Migration screen:
+            migrationDestination(
+                onContinue = {
+                    navController.navigate(MainFlow) {
+                        popUpTo<MigrationDestination> {
+                            inclusive = true
+                        }
+                    }
                 }
             )
 

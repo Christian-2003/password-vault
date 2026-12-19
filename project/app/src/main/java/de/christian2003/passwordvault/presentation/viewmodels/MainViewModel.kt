@@ -3,6 +3,7 @@ package de.christian2003.passwordvault.presentation.viewmodels
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
+import de.christian2003.core.common.application.usecases.IsMigrationRequiredUseCase
 import de.christian2003.passwordvault.R
 import de.christian2003.passwordvault.presentation.models.dto.MainNavigationItemUiDto
 import javax.inject.Inject
@@ -15,8 +16,15 @@ import javax.inject.Inject
  */
 @HiltViewModel
 internal class MainViewModel @Inject constructor(
-    application: Application
+    application: Application,
+    isMigrationRequiredUseCase: IsMigrationRequiredUseCase
 ): AndroidViewModel(application) {
+
+    /**
+     * Indicates whether a migration is required.
+     */
+    var isMigrationRequired: Boolean = isMigrationRequiredUseCase.isMigrationRequired()
+
 
     /**
      * Destinations for the main navigation

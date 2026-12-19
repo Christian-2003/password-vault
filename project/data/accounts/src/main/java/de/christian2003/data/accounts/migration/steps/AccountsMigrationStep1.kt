@@ -90,13 +90,20 @@ internal class AccountsMigrationStep1 @Inject constructor(
      * @throws MigrationException   The migration failed.
      */
     override suspend fun migrate() = withContext(Dispatchers.IO) {
+        val key: Key? = getEncryptionKey()
+        if (key == null) {
+            //Key is NOT part of the key store. This indicates that there is no data to migrate:
+            logger.info("Do not migrate :data:accounts to 1 because there is no data.")
+            return@withContext
+        }
+
         val oldPreferences: SharedPreferences = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
         //Migrate tags:
         val tagsMigratedSuccessfully: Boolean = migrateTags(oldPreferences)
 
         //Migrate accounts:
-        val accountsMigratedSuccessfully: Boolean = migrateAccounts()
+        val accountsMigratedSuccessfully: Boolean = migrateAccounts(key)
 
         //Delete old secret key that was used prior to v3.8.0:
         var cleanupSuccessful = true
@@ -192,15 +199,14 @@ internal class AccountsMigrationStep1 @Inject constructor(
      * exist as well. The files that are still existing are related to the entries that could not be
      * migrated.
      *
+     * @param key                   Key used for decryption.
      * @return                      Whether all entries were migrated successfully.
      * @throws MigrationException   Entries cannot be migrated.
      */
-    private suspend fun migrateAccounts(): Boolean = withContext(Dispatchers.IO) {
+    private suspend fun migrateAccounts(key: Key): Boolean = withContext(Dispatchers.IO) {
         try {
             var allEntriesMigratedSuccessfully = true
             val entriesMigratedSuccessfully: MutableSet<Uuid> = mutableSetOf()
-
-            val key: Key = getEncryptionKey()
 
             val allTags: List<Tag> = tagRepository.getAllTags().first()
 
@@ -581,11 +587,19 @@ internal class AccountsMigrationStep1 @Inject constructor(
      *
      * @return  Key used to encrypt data.
      */
-    private suspend fun getEncryptionKey(): Key = withContext(Dispatchers.IO) {
-        val keyStore: KeyStore = KeyStore.getInstance("AndroidKeyStore")
-        keyStore.load(null)
-        val key: Key = keyStore.getKey("secret_key", null)
-        return@withContext key
+    private suspend fun getEncryptionKey(): Key? = withContext(Dispatchers.IO) {
+        try {
+            val keyStore: KeyStore = KeyStore.getInstance("AndroidKeyStore").apply {
+                load(null)
+            }
+            val key: Key = keyStore.getKey("secret_key", null)
+            return@withContext key
+        }
+        catch (e: Exception) {
+            //This may happen if key is not in key store:
+            logger.warning("Cannot retrieve secret key: ${e.message ?: "Unknown exception"}")
+            return@withContext null
+        }
     }
 
 }

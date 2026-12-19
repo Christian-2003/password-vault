@@ -8,6 +8,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
+import androidx.room.migration.Migration
 import de.christian2003.core.common.domain.abstraction.LandingPluginContext
 import de.christian2003.core.common.domain.abstraction.LandingPluginContextProvider
 import de.christian2003.core.ui.theme.ThemeContrast
@@ -29,6 +30,7 @@ import de.christian2003.passwordvault.presentation.ui.home.HomeView
 import de.christian2003.passwordvault.presentation.ui.legal.LegalScreen
 import de.christian2003.passwordvault.presentation.ui.licenses.LicensesScreen
 import de.christian2003.passwordvault.presentation.ui.main.MainScreen
+import de.christian2003.passwordvault.presentation.ui.migration.MigrationScreen
 import de.christian2003.passwordvault.presentation.ui.settings.SettingsScreen
 import de.christian2003.passwordvault.presentation.viewmodels.DevSettingsViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.HelpMessagesViewModel
@@ -37,6 +39,7 @@ import de.christian2003.passwordvault.presentation.viewmodels.HomeViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.LegalViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.LicensesViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.MainViewModel
+import de.christian2003.passwordvault.presentation.viewmodels.MigrationViewModel
 import de.christian2003.passwordvault.presentation.viewmodels.SettingsViewModel
 import kotlinx.serialization.Serializable
 
@@ -54,6 +57,9 @@ internal object LegalDestination
 
 @Serializable
 internal object HelpPagesDestination
+
+@Serializable
+internal object MigrationDestination
 
 
 internal fun NavGraphBuilder.mainFlow(
@@ -247,6 +253,20 @@ internal fun NavGraphBuilder.helpPagesDestination(
         HelpPagesScreen(
             viewModel = viewModel,
             onNavigateUp = onNavigateUp
+        )
+    }
+}
+
+
+internal fun NavGraphBuilder.migrationDestination(
+    onContinue: () -> Unit
+) {
+    composable<MigrationDestination> {
+        val viewModel: MigrationViewModel = hiltViewModel()
+
+        MigrationScreen(
+            viewModel = viewModel,
+            onContinue = onContinue
         )
     }
 }

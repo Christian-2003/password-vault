@@ -75,9 +75,6 @@
     <string name="settings_dev_general_skipBiometricsInfo">Do not show biometrics dialog when opening app</string>
     <string name="settings_dev_general_enableScreenshotsTitle">Enable screenshots</string>
     <string name="settings_dev_general_enableScreenshotsInfo">Enable screenshots on sensitive screens.</string>
-    <string name="settings_dev_general_declineLegalTitle">Revoke legal contract</string>
-    <string name="settings_dev_general_declineLegalInfo">Declines Privacy Policy and Terms of Service</string>
-    <string name="settings_dev_general_declineLegalSnackbarText">Legal contract revoked</string>
     <string name="settings_dev_diagnostics">Diagnostics</string>
     <string name="settings_dev_diagnostics_maxFileSizeTitle">Max log file size</string>
     <string name="settings_dev_diagnostics_maxFileSizeInfo">%1$s MB</string>
@@ -93,6 +90,13 @@
         <item quantity="one">%1$s Hour</item>
         <item quantity="other">%1$s Hours</item>
     </plurals>
+    <string name="settings_dev_simulation">Simulation</string>
+    <string name="settings_dev_simulation_declineLegalTitle">Revoke legal contract</string>
+    <string name="settings_dev_simulation_declineLegalInfo">Declines Privacy Policy and Terms of Service</string>
+    <string name="settings_dev_simulation_declineLegalSnackbarText">Legal contract revoked</string>
+    <string name="settings_dev_simulation_migrationTitle">Force migration</string>
+    <string name="settings_dev_simulation_migrationInfo">Force migration to run on next app start</string>
+    <string name="settings_dev_simulation_migrationSnackbarText">Migration forced</string>
 
 
     <!-- Screen through which to enable / disable help messages -->
@@ -148,5 +152,16 @@
     <!-- Screen through which users see all used software -->
     <string name="licenses_title">Used software</string>
     <string name="licenses_help">For legal reasons, Password Vault is required to disclose which third-party software is used internally.</string>
+
+
+    <!-- Screen through which data is migrated after an update -->
+    <string name="migration_title">Migration</string>
+    <string name="migration_text">Migrating data</string>
+    <string name="migration_subtext">Please wait. This will not take long.</string>
+    <string name="migration_snackbarStay">Please wait until migration is finished</string>
+    <string name="migration_messageFinished">Migration finished successfully</string>
+    <string name="migration_messageFailed">Migration finished with problems</string>
+    <string name="migration_caption">Continue and discover what is new</string>
+    <string name="migration_buttonContinue">Continue</string>
 
 </resources>

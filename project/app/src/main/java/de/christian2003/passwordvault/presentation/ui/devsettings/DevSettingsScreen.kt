@@ -55,7 +55,8 @@ fun DevSettingsScreen(
     val scope: CoroutineScope = rememberCoroutineScope()
     val snackbarHostState: SnackbarHostState = remember { SnackbarHostState() }
 
-    val declineLegalSnackbarText: String = stringResource(R.string.settings_dev_general_declineLegalSnackbarText)
+    val declineLegalSnackbarText: String = stringResource(R.string.settings_dev_simulation_declineLegalSnackbarText)
+    val forceMigrationSnackbarText: String = stringResource(R.string.settings_dev_simulation_migrationSnackbarText)
 
     Scaffold(
         topBar = {
@@ -128,21 +129,10 @@ fun DevSettingsScreen(
                     info = stringResource(R.string.settings_dev_general_enableScreenshotsInfo),
                     prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_dev),
                     checked = viewModel.isEnableScreenshots,
+                    isLast = true,
                     onCheckedChange = {
                         viewModel.setIsEnableScreenshots(it)
                         onEnableScreenshotsChanged()
-                    }
-                )
-                SettingsItemButton(
-                    title = stringResource(R.string.settings_dev_general_declineLegalTitle),
-                    info = stringResource(R.string.settings_dev_general_declineLegalInfo),
-                    prefixIcon = painterResource(R.drawable.ic_tos),
-                    isLast = true,
-                    onClick = {
-                        viewModel.declineLegalPages()
-                        scope.launch {
-                            snackbarHostState.showSnackbar(declineLegalSnackbarText)
-                        }
                     }
                 )
             }
@@ -206,6 +196,42 @@ fun DevSettingsScreen(
                     },
                     prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_dev),
                     isLast = true
+                )
+            }
+
+            //Simulation:
+            item {
+                Headline(
+                    title = stringResource(R.string.settings_dev_simulation),
+                    indentation = HeadlineIndentation.PrefixIconLevel
+                )
+            }
+            item {
+                SettingsItemButton(
+                    title = stringResource(R.string.settings_dev_simulation_declineLegalTitle),
+                    info = stringResource(R.string.settings_dev_simulation_declineLegalInfo),
+                    prefixIcon = painterResource(R.drawable.ic_tos),
+                    isFirst = true,
+                    onClick = {
+                        viewModel.declineLegalPages()
+                        scope.launch {
+                            snackbarHostState.showSnackbar(declineLegalSnackbarText)
+                        }
+                    }
+                )
+            }
+            item {
+                SettingsItemButton(
+                    title = stringResource(R.string.settings_dev_simulation_migrationTitle),
+                    info = stringResource(R.string.settings_dev_simulation_migrationInfo),
+                    prefixIcon = painterResource(de.christian2003.core.ui.R.drawable.ic_reload),
+                    isLast = true,
+                    onClick = {
+                        viewModel.enforceMigration()
+                        scope.launch {
+                            snackbarHostState.showSnackbar(forceMigrationSnackbarText)
+                        }
+                    }
                 )
             }
 
