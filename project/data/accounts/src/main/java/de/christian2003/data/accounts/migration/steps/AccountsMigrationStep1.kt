@@ -119,7 +119,7 @@ internal class AccountsMigrationStep1 @Inject constructor(
             }
         }
 
-        if (tagsMigratedSuccessfully && accountsMigratedSuccessfully && cleanupSuccessful) {
+        if (!tagsMigratedSuccessfully || !accountsMigratedSuccessfully || !cleanupSuccessful) {
             throw MigrationException("Migration of tags and accounts failed.")
         }
     }
@@ -150,6 +150,9 @@ internal class AccountsMigrationStep1 @Inject constructor(
 
                 for (record: CSVRecord in csv.records) {
                     try {
+                        if (record.size() < 2) {
+                            continue //Tags may contain empty line at the end
+                        }
                         val tagIdString: String? = record.get(0)
                         val tagName: String? = record.get(1)
 
@@ -247,8 +250,9 @@ internal class AccountsMigrationStep1 @Inject constructor(
             var cleanupSuccessful = true
 
             //Delete entry files of all entries that were migrated successfully:
+            val entriesDir = File(context.filesDir, "entries")
             entriesMigratedSuccessfully.forEach { entryId ->
-                val entryFile = File(context.filesDir, "entries/entry_${entryId.toString().lowercase()}.csv")
+                val entryFile = File(entriesDir, "entry_${entryId.toString().lowercase()}.csv")
                 try {
                     entryFile.delete()
                 }
@@ -291,7 +295,7 @@ internal class AccountsMigrationStep1 @Inject constructor(
         val result: MutableSet<AccountsMigrationStep1EntryDto> = mutableSetOf()
         var allEntriesReadSuccessfully = true
 
-        val encryptedFileContent: String? = readFileContent("entries_list.csv")
+        val encryptedFileContent: String? = readFileContent(null, "entries_list.csv")
         if (encryptedFileContent != null) {
             val decryptedFileContent: String = decrypt(encryptedFileContent, key)
 
@@ -392,7 +396,7 @@ internal class AccountsMigrationStep1 @Inject constructor(
         val result: MutableSet<AccountsMigrationStep1DetailDto> = mutableSetOf()
         var allDetailsReadSuccessfully = true
 
-        val encryptedFileContent: String? = readFileContent("entries/entry_${entryId.toString().lowercase()}.csv")
+        val encryptedFileContent: String? = readFileContent("entries", "entry_${entryId.toString().lowercase()}.csv")
         if (encryptedFileContent != null) {
             val decryptedFileContent: String = decrypt(encryptedFileContent, key)
 
@@ -512,19 +516,29 @@ internal class AccountsMigrationStep1 @Inject constructor(
      * This method mirrors the `EncryptedFileReader.read()` method from Password Vault prior to
      * v3.8.0, but it skips the decryption. Decryption therefore needs to be done by the caller.
      *
+     * @param parent                Parent dir of the file to read.
      * @param filename              File to read.
      * @return                      File content.
      * @throws MigrationException   Cannot read file.
      */
-    private suspend fun readFileContent(filename: String): String? = withContext(Dispatchers.IO) {
-        val file = File(context.filesDir, filename)
+    private suspend fun readFileContent(parent: String?, filename: String): String? = withContext(Dispatchers.IO) {
+        val file: File = if (!parent.isNullOrBlank()) {
+            val parentDir = File(context.filesDir, parent)
+            File(parentDir, filename)
+        } else {
+            File(context.filesDir, filename)
+        }
+
+        logger.debug("Read file '${file.path}'")
+
         if (!file.exists() || !file.isFile) {
             return@withContext null
         }
 
         try {
             var result: String? = null
-            BufferedReader(InputStreamReader(context.openFileInput(filename))).use { reader ->
+
+            file.bufferedReader().use { reader ->
                 val content = StringBuilder()
                 var line: String? = reader.readLine()
 

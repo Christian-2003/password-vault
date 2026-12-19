@@ -12,10 +12,10 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "de.christian2003.passwordvault.compose" //TODO: Remove '.compose' suffix once migration finishes!
+        applicationId = "de.christian2003.passwordvault" //TODO: Remove '.compose' suffix once migration finishes!
         minSdk = 34
         targetSdk = 35
-        versionCode = 42
+        versionCode = 3_08_00_0005
         versionName = "3.8.0-pre5"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

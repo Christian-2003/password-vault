@@ -3,6 +3,7 @@ package de.christian2003.data.accounts.infrastructure.db.dao
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
+import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
@@ -25,7 +26,7 @@ interface DetailDao {
     @Query("SELECT * FROM details WHERE type = :type")
     suspend fun selectAllByType(type: DetailType): List<DetailEntity>
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(detail: DetailEntity)
 
     @Insert

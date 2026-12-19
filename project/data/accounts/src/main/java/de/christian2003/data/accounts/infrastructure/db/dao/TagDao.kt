@@ -21,7 +21,7 @@ interface TagDao {
     @Query("SELECT * FROM tags WHERE id = :id")
     suspend fun selectById(id: Uuid): TagEntity?
 
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(tag: TagEntity)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
