@@ -46,6 +46,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.cbor)
     implementation(libs.material)
     implementation(libs.hilt.android)
+    implementation(libs.apache.commons.csv)
 
     implementation(project(":build:processor"))
     implementation(project(":core:security"))

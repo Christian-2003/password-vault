@@ -4,6 +4,8 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dagger.multibindings.IntoSet
+import de.christian2003.core.common.domain.abstraction.MigrationModule
 import de.christian2003.data.accounts.domain.repositories.AccountRepository
 import de.christian2003.data.accounts.domain.repositories.DetailRepository
 import de.christian2003.data.accounts.domain.repositories.PackagesRepository
@@ -13,6 +15,7 @@ import de.christian2003.data.accounts.domain.services.PackageFingerprintService
 import de.christian2003.data.accounts.infrastructure.db.PasswordVaultRepository
 import de.christian2003.data.accounts.infrastructure.packages.AndroidPackageFingerprintService
 import de.christian2003.data.accounts.infrastructure.packages.LocalPackagesRepository
+import de.christian2003.data.accounts.migration.AccountsMigrationModule
 
 
 @Module
@@ -47,11 +50,22 @@ internal abstract class AccountsBindingsSingletonModule {
     ): TargetRepository
 
 
+
     //========================= DOMAIN SERVICES =========================
 
     @Binds
     abstract fun bindPackageFingerprintService(
         impl: AndroidPackageFingerprintService
     ): PackageFingerprintService
+
+
+
+    //========================= MIGRATION MODULES =========================
+
+    @Binds
+    @IntoSet
+    abstract fun bindAccountsMigrationModule(
+        impl: AccountsMigrationModule
+    ): MigrationModule
 
 }
