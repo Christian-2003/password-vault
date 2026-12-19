@@ -1,10 +1,13 @@
 package de.christian2003.core.common.infrastructure.migration
 
 import android.content.SharedPreferences
+import android.health.connect.datatypes.AppInfo
 import androidx.core.content.edit
 import de.christian2003.build.processor.log.GenerateLogger
+import de.christian2003.core.common.BuildConfig
 import de.christian2003.core.common.domain.abstraction.MigrationModule
 import de.christian2003.core.common.domain.exceptions.MigrationException
+import de.christian2003.core.common.domain.services.AppInfoService
 import de.christian2003.core.common.domain.services.Logger
 import de.christian2003.core.common.domain.services.LoggerFactory
 import de.christian2003.core.common.domain.services.MigrationService
@@ -22,17 +25,20 @@ import kotlin.math.min
  * This migration service uses the following preferences keys:
  * - `migration_version`: Version of the data.
  * - `migration_last_successful`: Last version to which data was migrated successfully. Only if
- *   migration succeeds for all modules and steps, this is identical to `migration_version`.
+ *    migration succeeds for all modules and steps, this is identical to `migration_version`.
  * - `migration_time`: Time of the last migration attempt (both successful or partly unsuccessful).
+ * - `migration_app_version`: Password Vault version with which the last migration attempt was made.
  *
  * @param preferences       Shared preferences.
  * @param migrationModules  Modules to migrate.
+ * @param appInfoService    Service through which to get info about Password Vault.
  * @param loggerFactory     Factory to create a logger.
  */
 @GenerateLogger
 internal class PasswordVaultMigrationService @Inject constructor(
     private val preferences: SharedPreferences,
     private val migrationModules: Set<@JvmSuppressWildcards MigrationModule>,
+    private val appInfoService: AppInfoService,
     loggerFactory: LoggerFactory
 ): MigrationService {
 
@@ -62,9 +68,14 @@ internal class PasswordVaultMigrationService @Inject constructor(
         val previousVersion: Int = preferences.getInt("migration_version", 0)
         val lastSuccessfulVersion: Int = preferences.getInt("migration_last_successful", 0)
 
-        val migrationStartVersion: Int = min(previousVersion, lastSuccessfulVersion)
+        val lastMigrationAppVersion: Long = preferences.getLong("migration_app_version", 0)
+        val currentAppVersion: Long = appInfoService.versionCode
 
-        return migrationStartVersion < CURRENT_VERSION
+        return if (lastMigrationAppVersion < currentAppVersion) {
+            lastSuccessfulVersion < CURRENT_VERSION //Retry migration if last attempt was unsuccessful
+        } else {
+            previousVersion < CURRENT_VERSION
+        }
     }
 
 
@@ -139,6 +150,7 @@ internal class PasswordVaultMigrationService @Inject constructor(
                 putInt("migration_version", CURRENT_VERSION)
                 putInt("migration_last_successful", newLastSuccessfulVersion)
                 putLong("migration_time", LocalDateTime.now().toEpochSecond(ZoneOffset.UTC))
+                putLong("migration_app_version", appInfoService.versionCode)
             }
 
 

@@ -120,6 +120,7 @@ class DevSettingsViewModel @Inject constructor(
             remove("migration_version")
             remove("migration_last_successful")
             remove("migration_time")
+            remove("migration_app_version")
         }
     }
 
